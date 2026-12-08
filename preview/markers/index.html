@@ -50,6 +50,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;margin-bo
 #hold.on{opacity:1}
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:10px 14px;text-transform:uppercase;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1}
+.native .webonly{display:none}
 
 /* share */
 #share{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:22px}
@@ -73,16 +74,16 @@ header{display:flex;justify-content:space-between;align-items:baseline;margin-bo
   <div class="row"><span class="up g">Layout</span><div class="opts" data-k="ly"></div></div>
   <div class="row"><span class="up g">Colour</span><div class="opts" data-k="col"></div></div>
   <div class="row"><span class="up g">Size</span><div class="opts" data-k="sz"></div></div>
-  <div class="row"><span class="up g">Level</span><div class="opts" data-k="lv"></div></div>
+  <div class="row"><span class="up g">Brightness</span><div class="opts" data-k="lv"></div></div>
   <div class="row"><span class="up g">Number</span><div class="opts" data-k="num"></div></div>
 
   <button class="go" id="go">Show</button>
   <button class="ghost" id="sharebtn">Share set to next phone</button>
 
   <div class="tips">
-    <p>add to home screen for full screen & offline use.</p>
+    <p class="webonly">add to home screen for full screen & offline use.</p>
     <p>turn off auto-brightness, true tone & night shift so every phone matches.</p>
-    <p>hold the screen for two seconds to come back here.</p>
+    <p>on the marker, drag up or down to change brightness. hold still for two seconds to come back here.</p>
   </div>
 </main>
 
@@ -116,6 +117,14 @@ const OPTS = {
 };
 const DEF = {n:1,bg:'green',mk:'cross',ly:'centre',col:'tone',sz:'m',lv:'100',num:'on'};
 const KEYS = ['bg','mk','ly','col','sz','lv','num'];
+
+const Cap = window.Capacitor;
+const NATIVE = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+const plug = n => NATIVE ? ((Cap.Plugins && Cap.Plugins[n]) || Cap.registerPlugin(n)) : null;
+const SB = plug('ScreenBrightness'), KA = plug('KeepAwake'), BAR = plug('StatusBar');
+const IOS = NATIVE && Cap.getPlatform() === 'ios';
+if (NATIVE) document.documentElement.classList.add('native');
+let prevBright = null;
 
 let st = Object.assign({}, DEF);
 try { Object.assign(st, JSON.parse(localStorage.getItem('markers') || '{}')); } catch(e){}
@@ -210,7 +219,15 @@ function refresh(){
   renderOpts();
   const p = $('prev');
   draw(p, 132, 270, st);
-  $('dim').style.opacity = 1 - (+st.lv / 100);
+  applyLevel();
+}
+// brightness: real screen brightness in the app, a dim layer on the web
+function applyLevel(){
+  const v = Math.max(5, Math.min(100, +st.lv)) / 100;
+  if (NATIVE) {
+    $('dim').style.opacity = 0;
+    if (showing && SB) SB.setBrightness({brightness: v}).catch(()=>{});
+  } else $('dim').style.opacity = 1 - v;
 }
 document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
   st.n = Math.min(99, Math.max(1, st.n + +b.dataset.step)); save(); refresh();
@@ -219,6 +236,7 @@ document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
 /* show mode */
 let lock = null, showing = false;
 async function keepAwake(){
+  if (NATIVE) { try { await KA.keepAwake(); return true; } catch(e){ return false; } }
   try { if ('wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); return true; } } catch(e){}
   return false;
 }
@@ -233,8 +251,14 @@ $('go').onclick = async () => {
   document.querySelector('meta[name=theme-color]').content = BG[st.bg].fill;
   document.body.style.background = BG[st.bg].fill;
   const el = document.documentElement;
-  try { if (el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'}); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch(e){}
+  if (NATIVE) {
+    try { BAR && await BAR.hide(); } catch(e){}
+    try { prevBright = (await SB.getBrightness()).brightness; } catch(e){ prevBright = null; }
+  } else {
+    try { if (el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'}); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch(e){}
+  }
   paint();
+  applyLevel();
   const ok = await keepAwake();
   if (!ok) toast('Screen may sleep: set auto-lock to never');
 };
@@ -246,17 +270,25 @@ function exitShow(){
   document.body.style.background = '';
   if (lock) { lock.release().catch(()=>{}); lock = null; }
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  if (NATIVE) {
+    // hand the phone back as it was
+    SB.setBrightness({brightness: IOS && prevBright != null ? prevBright : -1}).catch(()=>{});
+    KA.allowSleep().catch(()=>{});
+    BAR && BAR.show().catch(()=>{});
+  }
   refresh();
 }
 addEventListener('resize', paint);
-document.addEventListener('visibilitychange', () => { if (showing && document.visibilityState === 'visible') keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (showing && document.visibilityState === 'visible') { keepAwake(); applyLevel(); } });
 
 // hold two seconds to exit, so a knock or a tap never changes anything
-let holdT = null, holdStart = 0, raf = 0;
+let holdT = null, holdStart = 0, raf = 0, y0 = 0, lv0 = 100, dragging = false, down = false;
 const HOLD = 2000;
 function holdDown(e){
   e.preventDefault();
+  down = true; dragging = false; y0 = e.clientY; lv0 = +st.lv;
   holdStart = performance.now();
+  $('hold').firstChild.textContent = 'Hold to exit';
   $('hold').classList.add('on');
   const bar = $('hold').querySelector('i');
   const tick = () => {
@@ -267,9 +299,21 @@ function holdDown(e){
   };
   raf = requestAnimationFrame(tick);
 }
-function holdUp(){ cancelAnimationFrame(raf); $('hold').classList.remove('on'); $('hold').querySelector('i').style.width = 0; }
+function holdUp(){ down = false; cancelAnimationFrame(raf); $('hold').classList.remove('on'); $('hold').querySelector('i').style.width = 0; if (dragging) { dragging = false; save(); } }
+// drag up or down on the marker to set brightness (a knock or tap does nothing)
+function holdMove(e){
+  if (!down) return;
+  const dy = y0 - e.clientY;
+  if (!dragging && Math.abs(dy) < 14) return;
+  if (!dragging) { dragging = true; cancelAnimationFrame(raf); $('hold').querySelector('i').style.width = 0; }
+  const v = Math.round(Math.max(5, Math.min(100, lv0 + dy / (innerHeight * 0.6) * 100)));
+  st.lv = String(v);
+  $('hold').firstChild.textContent = 'Brightness ' + v;
+  applyLevel();
+}
 const sh = $('show');
 sh.addEventListener('pointerdown', holdDown);
+sh.addEventListener('pointermove', holdMove);
 ['pointerup','pointercancel','pointerleave'].forEach(ev => sh.addEventListener(ev, holdUp));
 sh.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => { if (showing && e.key === 'Escape') exitShow(); });
@@ -279,7 +323,8 @@ $('sharebtn').onclick = () => {
   const h = new URLSearchParams();
   KEYS.forEach(k => h.set(k, st[k]));
   h.set('n', Math.min(99, st.n + 1));
-  const url = location.origin + location.pathname + '#' + h.toString();
+  const base = NATIVE ? 'https://elh0.github.io/eltio-studio/preview/markers/' : location.origin + location.pathname;
+  const url = base + '#' + h.toString();
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   $('qr').innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true});
   $('share').style.display = 'flex';
@@ -287,7 +332,7 @@ $('sharebtn').onclick = () => {
 $('shareclose').onclick = () => { $('share').style.display = 'none'; };
 
 refresh();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>

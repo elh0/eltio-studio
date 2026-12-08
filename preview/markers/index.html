@@ -14,86 +14,116 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
-:root{--ink:#0B0B0A;--paper:#F3F3F0;--grey:#8A8A83;--line:#DCDCD6}
+:root{--bg:#F2F2F7;--cell:#FFFFFF;--ink:#000000;--sec:#8E8E93;--sep:#C6C6C8;--fill:#7676801F;--seg:#FFFFFF;--tint:#000000;--onTint:#FFFFFF;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--cell:#1C1C1E;--ink:#FFFFFF;--sec:#8E8E93;--sep:#38383A;--fill:#7676803D;--seg:#636366;--tint:#FFFFFF;--onTint:#000000}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--paper);color:var(--ink);font:400 13px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
-.up{text-transform:uppercase}
-.g{color:var(--grey)}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
-/* setup */
-#setup{min-height:100%;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px}
-.prev-wrap{display:flex;justify-content:center;margin:4px 0 30px}
-#prev{width:132px;height:270px;border-radius:22px;overflow:hidden;outline:1px solid var(--ink);outline-offset:5px;position:relative}
+#setup{min-height:100%;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 32px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em;padding:8px 4px 2px}
+.sub{color:var(--sec);font-size:15px;padding:0 4px 18px}
+.prev-wrap{display:flex;justify-content:center;margin:6px 0 26px}
+#prev{width:120px;height:246px;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 0 0 5px var(--ink),0 12px 30px rgba(0,0,0,.18)}
 #prev svg{display:block;width:100%;height:100%}
-.row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
-.row:last-of-type{border-bottom:1px solid var(--line)}
-.row>span{flex:0 0 auto;padding-top:1px}
-.opts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px}
-.opts button{text-transform:uppercase;color:var(--grey);padding:1px 0}
-.opts button.on{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.stepper{display:flex;align-items:center;gap:18px}
-.stepper button{width:28px;height:28px;border:1px solid var(--ink);border-radius:50%;line-height:1}
-.go{margin-top:28px;width:100%;height:56px;background:var(--ink);color:var(--paper);text-transform:uppercase;border-radius:2px}
-.ghost{margin-top:10px;width:100%;height:48px;border:1px solid var(--ink);text-transform:uppercase;border-radius:2px}
-.tips{margin-top:26px;color:var(--grey)}
+.hd{font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.02em;padding:0 16px 7px}
+.card{background:var(--cell);border-radius:12px;margin-bottom:26px;overflow:hidden}
+.cell{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:7px 16px;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.cell.pad{padding:10px 12px}
+.val{color:var(--sec);font-variant-numeric:tabular-nums;margin-right:4px}
+.stepper{display:flex;background:var(--fill);border-radius:8px;height:32px}
+.stepper button{width:47px;font-size:22px;line-height:32px}
+.stepper button+button{border-left:.5px solid var(--sep)}
+.seg{display:flex;width:100%;background:var(--fill);border-radius:9px;padding:2px;gap:0}
+.seg button{flex:1;font-size:13px;font-weight:500;height:28px;border-radius:7px;color:var(--ink);white-space:nowrap}
+.seg button.on{background:var(--seg);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.sw{display:flex;justify-content:space-between;width:100%;padding:2px 6px}
+.sw button{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2);position:relative}
+.sw button.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;box-shadow:0 0 0 2.5px var(--ink)}
+.sw-l{display:flex;justify-content:space-between;width:100%;padding:6px 2px 0;font-size:11px;color:var(--sec)}
+.sw-l span{width:50px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--tint) var(--p),var(--fill) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--tint)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.sun{font-size:15px;color:var(--sec);width:22px;text-align:center;flex:none}
+.tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;transition:background .2s;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .2s}
+.tog.on{background:var(--tint)}
+.tog.on::after{transform:translateX(20px)}
+@media (prefers-color-scheme:dark){.tog.on::after{background:#000}}
+.go{width:100%;height:50px;background:var(--tint);color:var(--onTint);font-weight:600;border-radius:12px}
+.link{margin-top:6px;height:44px;width:100%;font-weight:400;color:var(--ink)}
+.tips{margin-top:14px;color:var(--sec);font-size:13px;padding:0 16px}
 .tips p+p{margin-top:6px}
 
 /* display */
-#show{position:fixed;inset:0;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#show{position:fixed;inset:0;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #show svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #dim{position:absolute;inset:0;background:#000;pointer-events:none}
-#hold{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:10px 14px;text-transform:uppercase;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-#hold i{display:block;height:1px;background:var(--paper);margin-top:7px;width:0}
+#hold{font-size:15px;border-radius:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:12px 18px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hold i{display:block;height:2px;border-radius:1px;background:var(--paper);margin-top:7px;width:0}
 #hold.on{opacity:1}
-#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:10px 14px;text-transform:uppercase;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
+#toast{font-size:15px;border-radius:12px;position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:12px 18px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1}
 .native .webonly{display:none}
 
 /* share */
-#share{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:22px}
-#qr{width:min(68vw,300px);height:min(68vw,300px)}
+#share{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:20px}
+#share h2{font-size:22px;font-weight:700}
+#qr{width:min(64vw,280px);height:min(64vw,280px);background:#fff;padding:14px;border-radius:16px}
 #qr svg{width:100%;height:100%;display:block}
-#share p{max-width:300px}
+#share p{max-width:300px;color:var(--sec);font-size:15px}
+#share .go{max-width:300px}
 </style>
 </head>
 <body>
 
 <main id="setup">
-  <header><span class="up">Markers</span><span class="g">tracking markers for phones on set</span></header>
+  <h1>Markers</h1>
+  <p class="sub">Tracking markers for phones on set.</p>
 
   <div class="prev-wrap"><div id="prev"></div></div>
 
-  <div class="row"><span class="up g">Phone no.</span>
-    <div class="stepper"><button data-step="-1" aria-label="down">−</button><span id="nv" class="up">01</span><button data-step="1" aria-label="up">+</button></div>
+  <div class="card"><div class="cell"><span>Phone</span><span style="display:flex;align-items:center;gap:12px"><span class="val" id="nv">01</span><span class="stepper"><button data-step="-1" aria-label="down">−</button><button data-step="1" aria-label="up">+</button></span></span></div></div>
+
+  <div class="hd">Screen</div>
+  <div class="card"><div class="cell pad" style="flex-direction:column;gap:0"><div class="sw" data-k="bg"></div><div class="sw-l" id="swl"></div></div></div>
+
+  <div class="hd">Marker</div>
+  <div class="card">
+    <div class="cell pad"><div class="seg opts" data-k="mk"></div></div>
+    <div class="cell pad"><div class="seg opts" data-k="ly"></div></div>
+    <div class="cell pad"><div class="seg opts" data-k="col"></div></div>
+    <div class="cell pad"><div class="seg opts" data-k="sz"></div></div>
   </div>
-  <div class="row"><span class="up g">Screen</span><div class="opts" data-k="bg"></div></div>
-  <div class="row"><span class="up g">Marker</span><div class="opts" data-k="mk"></div></div>
-  <div class="row"><span class="up g">Layout</span><div class="opts" data-k="ly"></div></div>
-  <div class="row"><span class="up g">Colour</span><div class="opts" data-k="col"></div></div>
-  <div class="row"><span class="up g">Size</span><div class="opts" data-k="sz"></div></div>
-  <div class="row"><span class="up g">Brightness</span><div class="opts" data-k="lv"></div></div>
-  <div class="row"><span class="up g">Number</span><div class="opts" data-k="num"></div></div>
+
+  <div class="hd">Brightness</div>
+  <div class="card">
+    <div class="cell"><span class="sun">☼</span><input type="range" id="lv" min="5" max="100" step="1" aria-label="Brightness"><span class="val" id="lvv" style="width:44px;text-align:right">100%</span></div>
+    <div class="cell"><span>Show number</span><button class="tog" id="num" aria-label="Show number"></button></div>
+  </div>
 
   <button class="go" id="go">Show</button>
-  <button class="ghost" id="sharebtn">Share set to next phone</button>
+  <button class="link" id="sharebtn">Share Set to Next Phone</button>
 
   <div class="tips">
-    <p class="webonly">add to home screen for full screen & offline use.</p>
-    <p>turn off auto-brightness, true tone & night shift so every phone matches.</p>
-    <p>on the marker, drag up or down to change brightness. hold still for two seconds to come back here.</p>
+    <p class="webonly">Add to Home Screen for full screen and offline use.</p>
+    <p>Turn off Auto-Brightness, True Tone and Night Shift so every phone matches.</p>
+    <p>One finger does nothing, so actors can tap and swipe for real. Two fingers: drag up or down for brightness, hold still for a second to come back here.</p>
   </div>
 </main>
 
 <div id="show"><div id="dim"></div><div id="hold">Hold to exit<i></i></div><div id="toast"></div></div>
 
 <div id="share">
-  <span class="up">Next phone</span>
+  <h2>Next Phone</h2>
   <div id="qr"></div>
-  <p class="g">scan with the next phone's camera. it opens with the same look, then set its number.</p>
-  <button class="ghost" id="shareclose" style="max-width:300px">Done</button>
+  <p>Scan with the next phone's camera. It opens with the same look and the next number.</p>
+  <button class="go" id="shareclose">Done</button>
 </div>
 
 <script src="qrcode.js"></script>
@@ -111,7 +141,7 @@ const OPTS = {
   mk:[['cross','Cross'],['x','X'],['dot','Dot'],['check','Checker'],['none','None']],
   ly:[['centre','Centre'],['corners','Corners'],['grid','Grid']],
   col:[['tone','Tone'],['white','White'],['black','Black']],
-  sz:[['s','S'],['m','M'],['l','L']],
+  sz:[['s','Small'],['m','Medium'],['l','Large']],
   lv:[['100','100'],['75','75'],['50','50'],['25','25']],
   num:[['on','On'],['off','Off']]
 };
@@ -131,7 +161,7 @@ try { Object.assign(st, JSON.parse(localStorage.getItem('markers') || '{}')); } 
 // a shared link sets the look (not the phone number)
 if (location.hash.length > 1) {
   const h = new URLSearchParams(location.hash.slice(1));
-  KEYS.forEach(k => { const v = h.get(k); if (v && OPTS[k].some(o => o[0] === v)) st[k] = v; });
+  KEYS.forEach(k => { const v = h.get(k); if (v && (OPTS[k].some(o => o[0] === v) || (k === 'lv' && +v >= 5 && +v <= 100))) st[k] = v; });
   if (h.get('n')) st.n = Math.min(99, Math.max(1, parseInt(h.get('n'), 10) || 1));
   history.replaceState(null, '', location.pathname);
 }
@@ -191,7 +221,7 @@ function draw(host, w, h, s){
     t.setAttribute('x', w/2);
     t.setAttribute('y', s.ly === 'centre' ? h - Math.max(h*0.09, 40) : h/2);
     t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle');
-    t.setAttribute('fill', c); t.setAttribute('font-family', '"Geist Mono",ui-monospace,Menlo,monospace');
+    t.setAttribute('fill', c); t.setAttribute('font-family', '-apple-system,BlinkMacSystemFont,Roboto,system-ui,sans-serif'); t.setAttribute('font-weight', '600');
     t.setAttribute('font-size', m * (s.ly === 'centre' ? 0.07 : 0.11));
     t.setAttribute('letter-spacing', '0.04em');
     t.textContent = pad(s.n);
@@ -213,7 +243,19 @@ function renderOpts(){
       el.appendChild(b);
     });
   });
+  const sw = document.querySelector('.sw'); sw.innerHTML = ''; $('swl').innerHTML = '';
+  OPTS.bg.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.style.background = BG[v].fill; b.setAttribute('aria-label', label);
+    if (st.bg === v) b.className = 'on';
+    b.onclick = () => { st.bg = v; save(); refresh(); };
+    sw.appendChild(b);
+    const s = document.createElement('span'); s.textContent = label; $('swl').appendChild(s);
+  });
   $('nv').textContent = pad(st.n);
+  const lv = $('lv'); lv.value = st.lv; lv.style.setProperty('--p', ((+st.lv - 5) / 95 * 100) + '%');
+  $('lvv').textContent = st.lv + '%';
+  $('num').className = 'tog' + (st.num === 'on' ? ' on' : '');
 }
 function refresh(){
   renderOpts();
@@ -229,6 +271,8 @@ function applyLevel(){
     if (showing && SB) SB.setBrightness({brightness: v}).catch(()=>{});
   } else $('dim').style.opacity = 1 - v;
 }
+$('lv').oninput = e => { st.lv = e.target.value; save(); refresh(); };
+$('num').onclick = () => { st.num = st.num === 'on' ? 'off' : 'on'; save(); refresh(); };
 document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
   st.n = Math.min(99, Math.max(1, st.n + +b.dataset.step)); save(); refresh();
 });
@@ -266,7 +310,7 @@ function exitShow(){
   showing = false;
   $('show').style.display = 'none';
   $('setup').style.display = 'flex';
-  document.querySelector('meta[name=theme-color]').content = '#0B0B0A';
+  document.querySelector('meta[name=theme-color]').content = matchMedia('(prefers-color-scheme: dark)').matches ? '#000000' : '#F2F2F7';
   document.body.style.background = '';
   if (lock) { lock.release().catch(()=>{}); lock = null; }
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -281,29 +325,37 @@ function exitShow(){
 addEventListener('resize', paint);
 document.addEventListener('visibilitychange', () => { if (showing && document.visibilityState === 'visible') { keepAwake(); applyLevel(); } });
 
-// hold two seconds to exit, so a knock or a tap never changes anything
-let holdT = null, holdStart = 0, raf = 0, y0 = 0, lv0 = 100, dragging = false, down = false;
-const HOLD = 2000;
-function holdDown(e){
-  e.preventDefault();
-  down = true; dragging = false; y0 = e.clientY; lv0 = +st.lv;
-  holdStart = performance.now();
+// Actors tap, press and swipe the screen during takes, and phones get taped down.
+// One finger does nothing and shows nothing. Two fingers: hold still 2s to exit,
+// or drag up/down to set brightness.
+const pts = new Map();
+let raf = 0, holdStart = 0, y0 = 0, lv0 = 100, dragging = false, armed = false;
+const HOLD = 1500;
+const midY = () => { let s = 0; pts.forEach(v => s += v); return s / pts.size; };
+function arm(){
+  armed = true; dragging = false; y0 = midY(); lv0 = +st.lv; holdStart = performance.now();
   $('hold').firstChild.textContent = 'Hold to exit';
   $('hold').classList.add('on');
   const bar = $('hold').querySelector('i');
   const tick = () => {
     const p = Math.min(1, (performance.now() - holdStart) / HOLD);
     bar.style.width = (p * 100) + '%';
-    if (p >= 1) { holdUp(); exitShow(); return; }
+    if (p >= 1) { disarm(); pts.clear(); exitShow(); return; }
     raf = requestAnimationFrame(tick);
   };
-  raf = requestAnimationFrame(tick);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
 }
-function holdUp(){ down = false; cancelAnimationFrame(raf); $('hold').classList.remove('on'); $('hold').querySelector('i').style.width = 0; if (dragging) { dragging = false; save(); } }
-// drag up or down on the marker to set brightness (a knock or tap does nothing)
-function holdMove(e){
-  if (!down) return;
-  const dy = y0 - e.clientY;
+function disarm(){
+  armed = false; cancelAnimationFrame(raf);
+  $('hold').classList.remove('on'); $('hold').querySelector('i').style.width = 0;
+  if (dragging) { dragging = false; save(); }
+}
+function pDown(e){ e.preventDefault(); pts.set(e.pointerId, e.clientY); if (pts.size === 2) arm(); else if (pts.size > 2) disarm(); }
+function pMove(e){
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, e.clientY);
+  if (!armed) return;
+  const dy = y0 - midY();
   if (!dragging && Math.abs(dy) < 14) return;
   if (!dragging) { dragging = true; cancelAnimationFrame(raf); $('hold').querySelector('i').style.width = 0; }
   const v = Math.round(Math.max(5, Math.min(100, lv0 + dy / (innerHeight * 0.6) * 100)));
@@ -311,10 +363,11 @@ function holdMove(e){
   $('hold').firstChild.textContent = 'Brightness ' + v;
   applyLevel();
 }
+function pUp(e){ pts.delete(e.pointerId); if (armed && pts.size < 2) disarm(); }
 const sh = $('show');
-sh.addEventListener('pointerdown', holdDown);
-sh.addEventListener('pointermove', holdMove);
-['pointerup','pointercancel','pointerleave'].forEach(ev => sh.addEventListener(ev, holdUp));
+sh.addEventListener('pointerdown', pDown);
+sh.addEventListener('pointermove', pMove);
+['pointerup','pointercancel'].forEach(ev => sh.addEventListener(ev, pUp));
 sh.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => { if (showing && e.key === 'Escape') exitShow(); });
 

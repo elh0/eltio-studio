@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><script src="../frame.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Out &amp; Scout</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Out & Scout 1.1, tap-through: the real app screens, with the spots you can tap */
+html,body{margin:0;height:100%;overflow:hidden;background:#F2EFEA;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.s{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.s.on{opacity:1;pointer-events:auto}
+.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.h{position:absolute;cursor:pointer;border-radius:6px}
+.h.hint::after{content:"";position:absolute;inset:-3px;border:1.5px solid #E2541C;border-radius:inherit;animation:p 1.6s ease-in-out infinite}
+.h.round{border-radius:50%}.h.hint{z-index:2}
+@keyframes p{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.tip{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font:400 3.4vh/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;background:#0B0B0A;color:#F3F3F0;padding:1.6vh 2.4vh;border-radius:99px;white-space:nowrap}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 3.6vh/1 "Geist Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;background:#E2541C;color:#fff;padding:2vh 3vh;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.h.hint::after{animation:none;opacity:1}.s{transition:none}}
+</style></head><body>
+<div id="app"></div><div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+<script>
+/* spots are [screen, left, top, width, height] in % of the screen; the first spot on each screen is the hinted one */
+var TABS=[["camera",13,7,4.5,5],["shots",18.6,7,4.4,5],["selects",24,7,4.8,5],["export",30,7,4.6,5]];
+var S={
+ camera:{img:"viewfinder",tip:"Tap the shutter",go:[["card",82.4,40,7,17,"round"]]},
+ card:{img:"shot-card",tip:"Tap Details for today's light",go:[["best",59,23.5,5.8,6.5]].concat(TABS)},
+ best:{img:"best-story",tip:"Tap Shots for the whole recce",go:[["shots",18.6,7,4.4,5]].concat(TABS)},
+ shots:{img:"shots",tip:"Tap Selects",go:[["selects",24,7,4.8,5],["card",31,50,59,7.5]].concat(TABS)},
+ selects:{img:"selects",tip:"Tap the still of 3A",go:[["viewer",60,44,14.8,13.5]].concat(TABS)},
+ viewer:{img:"viewer-blur",tip:"Faces blurred. Close it",go:[["export",86.4,6.5,4.6,8.5,"round"]]},
+ export:{img:"export",tip:"Export the PDF",go:[["sent",73,72.5,17.5,8]].concat(TABS)}
+};
+var app=document.getElementById('app'),tip=document.getElementById('tip'),toast=document.getElementById('toast'),cur;
+Object.keys(S).forEach(function(k){var d=document.createElement('div');d.className='s';d.id='s-'+k;d.innerHTML='<img src="img/os11-'+S[k].img+'.webp" alt="" draggable="false">';
+ S[k].go.forEach(function(g,i){var h=document.createElement('div');h.className='h'+(i==0?' hint':'')+(g[5]?' '+g[5]:'');h.style.cssText='left:'+g[1]+'%;top:'+g[2]+'%;width:'+g[3]+'%;height:'+g[4]+'%';h.onclick=function(e){e.stopPropagation();go(g[0])};d.appendChild(h)});
+ d.onclick=function(){var x=d.querySelector('.hint');x.style.animation='none';x.offsetWidth;x.style.animation=''};app.appendChild(d)});
+function go(k){if(k=='sent'){toast.textContent='run-recce.pdf · sent';toast.classList.add('on');setTimeout(function(){toast.classList.remove('on');go('camera')},1600);return}
+ if(k==cur)return;cur=k;document.querySelectorAll('.s').forEach(function(s){s.classList.toggle('on',s.id=='s-'+k)});tip.textContent=S[k].tip}
+go('camera');
+</script></body></html>

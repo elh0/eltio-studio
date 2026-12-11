@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elliot Holbrow</title>
+<style>.page-background,.project-hover-preview{display:none!important}.video-theme-toggle{display:none!important}body{margin:0;background:#fff}.page{background:#000}body{font-family:serif;font-size:18px}.page-layout{width:93%;padding:2rem;display:flex}.page-content{width:60%}a{border-bottom:1px solid #ccc}</style><script src="../frame.js"></script></head>
+<body><div id="X1134136285" class="page"><div class="page-layout"><div class="page-content"><bodycopy><link rel="stylesheet" href="home.css">
+
+<div class="index-heading">Elliot Holbrow, Cinematographer<br>
+London, UK<br>
+<a href="#">Contact</a><br><br>—</div>
+
+<div class="project-accordion"></div>
+
+<footer class="site-footer">
+  <span class="site-footer-line"><span class="site-footer-label">Represented by</span> <a href="mailto:polly.hartley@unitedtalent.com">Polly Hartley, UTA</a></span>
+  <span class="site-footer-line site-footer-label">© 2026 Elliot Holbrow</span>
+</footer>
+
+<script src="home.js"></script>
+</bodycopy></div></div></div>
+<script>
+/* preview copy inside the Eltio site: always the clean light mode (no hover backdrop), contact links off, ?open=Title opens a film */
+addEventListener('load',function(){setTimeout(function(){
+ var pg=document.getElementById('X1134136285'),b=document.querySelector('.video-theme-toggle');if(b&&!pg.classList.contains('is-light-theme'))b.click();
+ new MutationObserver(function(){if(!pg.classList.contains('is-light-theme'))pg.classList.add('is-light-theme')}).observe(pg,{attributes:true,attributeFilter:['class']});
+ document.querySelectorAll('a[href^="mailto"],a[href="#"]').forEach(function(a){a.removeAttribute('href')});
+ var q=new URLSearchParams(location.search).get('open');if(q){[].some.call(document.querySelectorAll('summary'),function(s){if(s.textContent.indexOf(q)>-1){s.click();setTimeout(function(){var d=s.closest('details')||s.parentNode;d.scrollIntoView({block:'start'});scrollBy(0,-60)},400);return true}})}
+},300)});
+</script></body></html>

@@ -117,6 +117,7 @@ function withTimeout(promise, ms) {
       if (errors.length) fail(where, "script error: " + errors.slice(0, 3).join(" | "));
 
       // Check every frame: some sites (eltio.studio) show their page in an iframe
+      console.log("::notice title=Frames on " + where + "::" + page.frames().map(function (f) { return f.url(); }).filter(function (u) { return u && u !== "about:blank"; }).join(" | "));
       var text = { checked: 0, bad: [] };
       for (var f of page.frames()) {
         try {

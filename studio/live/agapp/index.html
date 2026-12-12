@@ -56,6 +56,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .spot .res button{width:100%;background:none;border:0;border-top:1px solid rgba(242,242,239,.1);text-align:left;padding:1.5cqh 0;font-size:5.4cqw;cursor:pointer;color:inherit;display:flex;justify-content:space-between;align-items:baseline}
 .spot .res button span{font-family:var(--mono);font-size:2.8cqw;letter-spacing:.04em;opacity:.6}
 .layer{position:absolute;inset:0;display:flex;flex-direction:column;padding:4.4cqh 7cqw 4.2cqh}
+.sbi{display:flex;align-items:center}.sbi i{display:block;width:6.2cqw;height:2.9cqw;border:1px solid currentColor;border-radius:.9cqw;opacity:.9}
 .status{display:flex;justify-content:space-between;font-size:3.7cqw;font-weight:500;opacity:.9}
 .home .time{font-size:17cqw;font-weight:400;letter-spacing:-.04em;line-height:1;margin-top:6cqh}
 .home .sub{font-size:3.7cqw;opacity:.7;margin-top:1.2cqh}
@@ -199,7 +200,7 @@ function curMins(){return S.mode==="live"?((liveMins()%1440)+1440)%1440:S.mins}
 function inSched(m){var a=toM(S.sched[0]),b=toM(S.sched[1]);return a>b?(m>=a||m<b):(m>=a&&m<b)}
 function toM(s){var p=s.split(":");return (+p[0])*60+(+p[1])}
 function given(){var h=Math.floor(S.given/60),m=S.given%60;return (h?h+"h ":"")+m+"m"}
-function statusBar(m){return '<div class="status"><span>'+hm(m)+'</span><span>●●● 5G ▮</span></div>'}
+function statusBar(m){return '<div class="status"><span>'+hm(m)+'</span><span class="sbi"><i></i></span></div>'}
 
 /* ---------- screens ---------- */
 var QUOTES=[["Nature does not hurry, yet everything is accomplished.","Lao Tzu"],["Live in the sunshine, swim the sea, drink the wild air.","Ralph Waldo Emerson"],["An early-morning walk is a blessing for the whole day.","Henry David Thoreau"],["Look at the sky. We are not alone.","after Hafiz"]];

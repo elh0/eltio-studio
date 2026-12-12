@@ -2,11 +2,12 @@
 :root{--ink:#0B0B0A;--paper:#F3F3F0;--grey:#8A8A83;--line:#2E2E2B;--soft:#D9D9D3;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;--ease:cubic-bezier(.65,0,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--mono);font-weight:400;font-size:12px;line-height:1.35;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 img{display:block;max-width:100%}
 .cap{text-transform:uppercase;letter-spacing:.02em}
 .g{color:var(--grey)}
-.eye{width:14px;height:14px;display:inline-block;vertical-align:-2px}
+.eye{width:16px;height:16px;display:inline-block;vertical-align:-3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

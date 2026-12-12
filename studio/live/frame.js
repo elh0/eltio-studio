@@ -1,3 +1,5 @@
+/* No sideways overflow: iOS Safari widens an iframe to fit its content, which shows as a sliver at the phone's edge. */
+(function(){var st=document.createElement('style');st.textContent='html,body{max-width:100%;overflow-x:hidden!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}';(document.head||document.documentElement).appendChild(st)})();
 /* Keep scrolling inside the frame: a page's own scrollIntoView or focus must never slide eltio.studio's carousel. */
 (function(){
   var P=Element.prototype;

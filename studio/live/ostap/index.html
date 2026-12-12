@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F2EFEA;-webkit-tap-hi
 .s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .h{position:absolute;cursor:pointer;border-radius:6px}
 .h.hint::after{content:"";position:absolute;inset:-3px;border:1.5px solid #E2541C;border-radius:inherit;animation:p 1.6s ease-in-out infinite}
-.h.round{border-radius:50%}.h.hint{z-index:2}
+.h.round{border-radius:50%}.h.round.hint::after{inset:-1px}.h.hint{z-index:2}
 @keyframes p{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
 .tip{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font:400 3.4vh/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;background:#0B0B0A;color:#F3F3F0;padding:1.6vh 2.4vh;border-radius:99px;white-space:nowrap}
 .toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 3.6vh/1 "Geist Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;background:#E2541C;color:#fff;padding:2vh 3vh;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -20,12 +20,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F2EFEA;-webkit-tap-hi
 /* spots are [screen, left, top, width, height] in % of the screen; the first spot on each screen is the hinted one */
 var TABS=[["camera",13,7,4.5,5],["shots",18.6,7,4.4,5],["selects",24,7,4.8,5],["export",30,7,4.6,5]];
 var S={
- camera:{img:"viewfinder",tip:"Tap the shutter",go:[["card",82.4,40,7,17,"round"]]},
+ camera:{img:"viewfinder",tip:"Tap the shutter",go:[["card",82.29,41.72,6.9,14.95,"round"]]},
  card:{img:"shot-card",tip:"Tap Details for today's light",go:[["best",59,23.5,5.8,6.5]].concat(TABS)},
  best:{img:"best-story",tip:"Tap Shots for the whole recce",go:[["shots",18.6,7,4.4,5]].concat(TABS)},
  shots:{img:"shots",tip:"Tap Selects",go:[["selects",24,7,4.8,5],["card",31,50,59,7.5]].concat(TABS)},
  selects:{img:"selects",tip:"Tap the still of 3A",go:[["viewer",60,44,14.8,13.5]].concat(TABS)},
- viewer:{img:"viewer-blur",tip:"Faces blurred. Close it",go:[["export",86.4,6.5,4.6,8.5,"round"]]},
+ viewer:{img:"viewer-blur",tip:"Faces blurred. Close it",go:[["export",86.58,6.15,4.25,9.2,"round"]]},
  export:{img:"export",tip:"Export the PDF",go:[["sent",73,72.5,17.5,8]].concat(TABS)}
 };
 var app=document.getElementById('app'),tip=document.getElementById('tip'),toast=document.getElementById('toast'),cur;

@@ -370,3 +370,32 @@ html.phone .kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rows .r.plan .w{text-align:right}
 .acc .nx{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--chart)}
 .acc .nx svg{width:12px;height:12px}
+/* iPhone Calendar timeline (preview) */
+.pad0{padding:0 18px;display:grid;gap:10px}
+.ios{padding:12px 10px 10px}
+.ios .mh{display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px}
+.ios .mh b{font:600 20px/1.2 var(--sans);letter-spacing:-.01em}
+.ios .mh span{display:flex;gap:2px}
+.ios .dow,.ios .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.ios .dow span{text-align:center;font-size:11px;color:var(--faint);padding:4px 0}
+.ios .grid{border-top:1px solid var(--border)}
+.ios .cd{border:0;background:none;color:var(--fg);display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 0 8px;min-height:52px;border-bottom:1px solid var(--border);cursor:pointer;font:inherit}
+.ios .cd.empty{cursor:default}
+.ios .cd .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 16px/1 var(--sans)}
+.ios .cd.past .n{color:var(--faint)}
+.ios .cd.today .n{color:#FF3B30;font-weight:600}
+.ios .cd.sel .n{background:var(--fg);color:var(--page)}
+.ios .cd.today.sel .n{background:#FF3B30;color:#fff}
+.ios .dts{display:flex;gap:3px;height:6px}
+.ios .dts i{width:6px;height:6px;border-radius:50%}
+html.mac .ios .cd{min-height:96px;justify-items:stretch;padding:4px 4px 6px;border-left:1px solid var(--border)}
+html.mac .ios .cd .n{justify-self:end;width:26px;height:26px;font-size:13px}
+.ios .evs{display:grid;gap:2px}
+.ios .ev{font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.ios .more{font-size:10px;color:var(--faint);padding-left:5px;text-align:left}
+.dayl .r{gap:10px}
+.dayl .tm{width:62px;flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dayl .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--a);flex:none}
+.dayl .bar.soft{background:transparent;border-left:3px dashed var(--a)}
+.pad0 .cardpad{margin:0}
+html.mac .ios .cd.empty{border-left:0}

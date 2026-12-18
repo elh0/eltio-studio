@@ -355,3 +355,18 @@ button.pk{background:none;padding:0;cursor:pointer;color:inherit}button.pk:hover
 .stat .proj{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px}
 .stat .proj b{font:600 22px/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stat .proj .faint{flex-basis:100%;font-size:12px;line-height:1.4}
+/* money tab */
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.phone .kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rows .r.acc{align-items:flex-start;gap:14px}
+.acc-l{display:grid;gap:3px;min-width:0;flex:1}
+.acc-r{display:grid;justify-items:end;gap:2px;text-align:right;flex:none}
+.acc-r .amt{font:600 15px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.rows .r.plan{align-items:flex-start}
+.rows .r.plan .ck{width:18px;height:18px;border:1.5px solid var(--border);border-radius:5px;flex:none;display:grid;place-items:center;margin-top:1px}
+.rows .r.plan.done .ck{background:var(--chart);border-color:var(--chart);color:#fff}
+.rows .r.plan.done .ck svg{width:12px;height:12px}
+.rows .r.plan.done b{text-decoration:line-through;color:var(--muted)}
+.rows .r.plan .w{text-align:right}
+.acc .nx{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--chart)}
+.acc .nx svg{width:12px;height:12px}

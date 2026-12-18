@@ -632,6 +632,27 @@ function vMoney() {
   return h + '<p class="note" style="padding:12px 18px 0">Amounts are what you\'ve told Claude or what an export shows, at the date beside each one. Rates move: Claude checks them on money day (the 1st).</p><div style="height:24px"></div>';
 }
 
+/* iPhone Calendar month view (preview) */
+function vTime3(mac) {
+  HELP.time = { tip: "", L: [["The month", "Like the iPhone Calendar. Dots show what is on each day, colour by area; on a Mac you see the names. Red is today."], ["Tap a day", "Its events show underneath. A dashed bar means a hold or an estimate. Tap one to change or remove it."], ["Coming up", "The next 14 days as a list."]] };
+  var T = evs(), base = new Date(NOW.getFullYear(), NOW.getMonth() + (S.calM || 0), 1), sel = S.calD != null ? S.calD : TODAY;
+  function onDay(i) { return T.filter(function (e) { var s = di(e.start), en = di(e.end) !== null ? di(e.end) : s; return s !== null && s <= i && en >= i; }); }
+  function tm(t) { var m = /(\d{1,2}[:.]\d{2})\s*$/.exec(t); return m ? m[1].replace(".", ":") : ""; }
+  function clean(t) { return String(t).replace(/,\s*\d{1,2}[:.]\d{2}\s*$/, ""); }
+  var first = (base.getDay() + 6) % 7, dim = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+  var cells = ""; for (var k = 0; k < first; k++) cells += '<div class="cd empty"></div>';
+  for (var d = 1; d <= dim; d++) { var dt = new Date(base.getFullYear(), base.getMonth(), d), i = Math.round((dt - START) / 864e5), E = onDay(i);
+    cells += '<button type="button" class="cd' + (i === TODAY ? " today" : "") + (i === sel ? " sel" : "") + (i < TODAY ? " past" : "") + '" data-act="calday" data-i="' + i + '"><span class="n">' + d + "</span>" +
+      (mac ? '<span class="evs">' + E.slice(0, 3).map(function (e) { return '<span class="ev" ' + av(e.area) + '>' + esc(clean(e.title)) + "</span>"; }).join("") + (E.length > 3 ? '<span class="more">+' + (E.length - 3) + " more</span>" : "") + "</span>"
+        : '<span class="dts">' + E.slice(0, 3).map(function (e) { return '<i style="background:var(--' + e.area + ')"></i>'; }).join("") + "</span>") + "</button>"; }
+  var cal = '<div class="card ios"><div class="mh"><b>' + ["January","February","March","April","May","June","July","August","September","October","November","December"][base.getMonth()] + " " + base.getFullYear() + '</b><span><button type="button" class="btn icon sm ghost" data-act="calm" data-d="-1">' + ic("left") + '</button><button type="button" class="btn sm ghost" data-act="calm" data-d="0">Today</button><button type="button" class="btn icon sm ghost" data-act="calm" data-d="1">' + ic("chev") + "</button></span></div>" +
+    '<div class="dow">' + ["M","T","W","T","F","S","S"].map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><div class="grid">' + cells + "</div></div>";
+  var L = onDay(sel), sd = dayAt(sel);
+  var list = '<div class="card rows cardpad dayl"><div class="cap">' + (sel === TODAY ? "Today · " : "") + DOW[sd.getDay()] + " " + sd.getDate() + " " + MON[sd.getMonth()] + "</div>" + (L.length ? L.map(function (e) { var soft = e.kind === "hold" || e.kind === "est", en = di(e.end);
+    return '<div class="r tap" data-act="ev" data-r="' + e._r + '" ' + av(e.area) + '><span class="tm">' + (tm(e.title) || (en !== null && en !== di(e.start) ? "multi-day" : "all-day")) + '</span><span class="bar' + (soft ? " soft" : "") + '"></span><span class="t" style="white-space:normal">' + esc(clean(e.title)) + (soft || (en !== null && en !== di(e.start)) ? '<br><span class="faint" style="font-size:12px">' + [soft ? (e.kind === "hold" ? "Hold" : "Estimate") : "", en !== null && en !== di(e.start) ? fmt(di(e.start)) + " to " + fmt(en) : ""].filter(Boolean).join(" · ") + "</span>" : "") + "</span></div>"; }).join("") : '<div class="r"><span class="faint">Nothing on</span></div>') + "</div>";
+  return topbar() + head("Timeline", "Like your Calendar: dots show what's on. Tap a day to see it.") + '<div class="pad0">' + cal + list + "</div>" + sec("Coming up", "next 14 days") + agenda(TODAY, TODAY + 13) + '<div style="height:24px"></div>';
+}
+
 /* ---------- Inbox + Ask ---------- */
 function vInbox() {
   var h = topbar() + '<div class="pad rise"><div class="head" style="padding:0"><h1 style="font-size:22px">Idea inbox</h1><p class="muted">Saved for fun app time. Nothing gets built from here until you say.</p></div>' +
@@ -699,7 +720,7 @@ function fbSheet() { return '<div class="scrim" data-act="closefb"></div><div cl
 var NAV = [["today", "Today", "home"]].concat(PREVIEW ? [["money", "Money", "pound"]] : []).concat([["apps", "Apps", "grid"], ["mkt", "Marketing", "mega"], ["time", "Timeline", "gantt"], ["links", "Links", "out"], ["ask", "Ask", "spark"]]);
 function isMac() { return window.matchMedia("(min-width: 900px)").matches; }
 function tabbar() { return '<nav class="tabbar" aria-label="Views">' + NAV.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] || (S.tab === "inbox" && t[0] === "today") ? "on" : "") + '">' + ic(t[2]) + t[1] + "</button>"; }).join("") + "</nav>"; }
-function body(mac) { return S.tab === "today" ? vToday(mac) : S.tab === "apps" ? vApps() : S.tab === "mkt" ? vMkt() : S.tab === "time" ? vTime(mac) : S.tab === "links" ? vLinks() : S.tab === "money" ? vMoney() : vInbox(); }
+function body(mac) { return S.tab === "today" ? vToday(mac) : S.tab === "apps" ? vApps() : S.tab === "mkt" ? vMkt() : S.tab === "time" ? (PREVIEW ? vTime3(mac) : vTime(mac)) : S.tab === "links" ? vLinks() : S.tab === "money" ? vMoney() : vInbox(); }
 function macView() {
   var L = list(); if (S.i >= L.length) S.i = 0; var x = L[S.i], cnt = { today: left(), inbox: rows("ideas").length };
   var side = '<div class="side"><div class="nav2">' + NAV.concat([["inbox", "Inbox", "inbox"]]).map(function (t) { return '<button type="button" class="li' + (S.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + ic(t[2]) + t[1] + '<span class="faint" style="margin-left:auto">' + (cnt[t[0]] || "") + "</span></button>"; }).join("") + "</div>" +
@@ -795,6 +816,8 @@ document.addEventListener("click", function (e) {
   if (a === "copysrc") return copy(FIX[S.src].prompt, null);
   if (a === "guide") { S.guide = S.tab; return render(); }
   if (a === "kx") { S.kx = d.k; return render(); }
+  if (a === "calm") { var dm = +d.d; S.calM = dm ? (S.calM || 0) + dm : 0; if (!dm) S.calD = null; return render(); }
+  if (a === "calday") { S.calD = +d.i; return render(); }
   if (a === "closekx") { S.kx = null; return render(); }
   if (a === "kxgo") { S.kx = null; return goTo(d.go); }
   if (a === "closeguide") { S.guide = false; return render(); }

@@ -23,7 +23,10 @@ var TABS = {
   meta: ["key", "value"],
   links: ["area", "name", "url", "what", "updated", "hidden"],
   yapcine: ["kind", "when", "title", "type", "status", "url"],
-  income: ["month", "stream", "label", "landed", "invoiced", "owed", "note"]
+  income: ["month", "stream", "label", "landed", "invoiced", "owed", "note"],
+  accounts: ["id", "side", "name", "what", "rate", "rate_note", "ends", "keep", "amount", "as_of", "next", "link", "order"],
+  moves: ["date", "account", "amount", "note"],
+  plan: ["when", "title", "detail", "account", "done"]
 };
 
 var IC = {
@@ -37,6 +40,7 @@ var IC = {
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', send: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="m6 9 6 6 6-6"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  pound: '<path d="M16.5 7.5A3.5 3.5 0 0 0 9.5 8v5c0 2.5-1 4.5-2.5 5.5H17M7 12.5h7"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>', redo: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'
 };
 function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; }
@@ -165,7 +169,7 @@ function srcList(keys) { var all = rows("sources"); if (!keys) return all; var k
 function since(t) { var d = new Date(t); if (isNaN(d)) return ""; var h = d.getHours(), m = ("0" + d.getMinutes()).slice(-2); var same = iso(d) === iso(new Date()); return (same ? "" : DOW[d.getDay()] + " ") + h + ":" + m; }
 
 /* ---------- shared parts ---------- */
-var TABN = { today: "Today", apps: "Apps", mkt: "Marketing", time: "Timeline", ask: "Ask", inbox: "Inbox", links: "Links" };
+var TABN = { today: "Today", money: "Money", apps: "Apps", mkt: "Marketing", time: "Timeline", ask: "Ask", inbox: "Inbox", links: "Links" };
 function crumbs(last) { return '<nav class="crumbs" aria-label="Breadcrumb"><span>Studio</span>' + ic("chev") + '<span class="' + (last ? "" : "cur") + '">' + TABN[S.tab] + "</span>" + (last ? ic("chev") + '<span class="cur">' + esc(last) + "</span>" : "") + "</nav>"; }
 function topbar(last) { return '<div class="top">' + crumbs(last) + '<span style="display:flex;gap:6px"><button type="button" class="btn icon sm" data-act="guide" aria-label="How this page works" title="How this page works" style="font-weight:600">?</button><button type="button" class="btn icon sm" data-act="reload" aria-label="Refresh">' + ic("redo") + '</button><button type="button" class="btn icon sm" data-act="fb" aria-label="Feedback">' + ic("msg") + "</button></span></div>"; }
 function head(t, sub, extra) { return '<div class="head"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1>' + t + "</h1>" + (extra || "") + '</div><p class="muted">' + sub + "</p></div>"; }
@@ -246,7 +250,7 @@ function studio() {
 function myMoney() {
   var P = rows("kpis").filter(function (k) { return k.key.indexOf("p_") === 0; }), inc = incCard(); if (!P.length && !inc) return "";
   var T = P.filter(function (k) { return k.key.indexOf("p_next") !== 0 && k.key.indexOf("p_cat") !== 0; }).slice(0, 4), N = P.filter(function (k) { return k.key.indexOf("p_next") === 0; }), C = P.filter(function (k) { return k.key.indexOf("p_cat") === 0; });
-  return sec("Your money", "private to you", '<button type="button" class="btn ghost sm" data-act="go" data-go="area:money">To-dos ' + ic("chev") + "</button>") + (T.length ? '<div class="kpis mine">' + T.map(function (k) { return kpi(k.label, k.value, k.sub, k.key); }).join("") + "</div>" : "") +
+  return sec("Your money", "private to you", '<span style="display:flex;gap:4px">' + (PREVIEW ? '<button type="button" class="btn ghost sm" data-act="go" data-go="tab:money">Accounts ' + ic("chev") + "</button>" : "") + '<button type="button" class="btn ghost sm" data-act="go" data-go="area:money">To-dos ' + ic("chev") + "</button></span>") + (T.length ? '<div class="kpis mine">' + T.map(function (k) { return kpi(k.label, k.value, k.sub, k.key); }).join("") + "</div>" : "") +
     (N.length ? '<div class="card rows cardpad" style="margin-top:8px"><div class="cap">Coming out next</div>' + N.map(function (k) { return '<div class="r tap" data-act="kx" data-k="' + esc(k.key) + '" ' + av("money") + '><span class="dot"></span><span class="t">' + esc(k.sub) + '</span><span class="w">' + esc(k.label) + " · " + esc(k.value) + "</span>" + ic("chev") + "</div>"; }).join("") + "</div>" : "") + inc + catCard(C);
 }
 /* income tab, this month: one row per stream (landed ex VAT) plus the "eltio" row (landed of its target). Filled from studio-brain metrics/income/. */
@@ -520,6 +524,7 @@ var HELP = {
   mkt: { tip: "The quickest way to get numbers: make the campaign links for the planned posts, then add the App Store Connect key.", L: [["The three numbers", "Spend, store visits and cost a download, added up from every campaign row."], ["Channels", "Views per channel this month. They fill in as you log posts and add Friday numbers."], ["Campaigns", "One row per post or ad. Tap a row to change its status, add numbers or paste its campaign link. No link means downloads can't be traced to it, so each row says so until it has one."], ["Log a post or ad", "Tap it right after you post. App, channel, what it was, spend if it's an ad."], ["Feeds", "Where the numbers come from. Green is live, yellow needs a key, orange is logged by hand. Tap one to see how to fix it."], ["Friday", "Selling day. Send screenshots of TikTok, Instagram and Reddit stats and Claude fills the numbers in."]] },
   time: { tip: "", L: [["The chart", "Six weeks of shoots, holds, launches and money dates, colour by area. A dashed outline means a hold or an estimate. Tap a bar to change or remove it."], ["Coming up", "The next 14 days as a list. Tap to change, or add an event."], ["Fridays", "Shaded columns are selling days."]] },
   ask: { tip: "No AI reads what you type here. It builds the prompt from your open to-dos, then you paste it into the right project.", L: [["Make the prompt", "Type or dictate a rough goal, like \"get five gaffers testing Lampwerk this week\". You get a full prompt for the right project, with what's open in that area."], ["If it asks back", "One word or filler gets a nudge. If it can't tell the project, tap one."], ["Buttons", "Copy it, make it shorter, change the project, or delete it. Clear all is at the top. The chat empties every time you open the hub."]] },
+  money: { tip: "Amounts are what you've moved in, as of the date shown, not live balances. Send Claude a screenshot or a move and it updates the sheet.", L: [["The four numbers", "Cash you've saved personally, Eltio's reserves, what all of it earns in a year at today's rates, and what you still owe."], ["Accounts", "Every account by side: what it's for, its rate and when that rate or bonus ends, roughly what it earns, and how long to keep money there. 'old?' means the amount is over 5 weeks old."], ["Moves", "Every transfer into or out of an account, newest first. Claude adds them when you tell it or when an export shows them."], ["Plan", "The savings plan in order, with dates. Ticked steps are done."]]},
   links: { tip: "One link per thing: when a page is updated it keeps its link, so these don't go stale.", L: [["Links", "Every page Claude has made that you use, grouped by area. Tap one to open it."], ["Where they come from", "Each project adds its new pages to studio-brain links.md when a session ends, and the 6:52 scan copies them here."], ["Tidy", "Hide pages you're done with. Hidden ones stay hidden after the morning scan. Tap Tidy again to bring one back."], ["old?", "Nothing has changed on that page for a month. Keep it or hide it."]] },
   inbox: { tip: "", L: [["Idea inbox", "Drop app or product ideas here so they stop pulling you off the main work. Nothing gets built from here until you say. They go into the brain with the morning scan."]] }
 };
@@ -580,6 +585,72 @@ function vTime(mac) {
   var g = out ? '<div class="card cardpad" style="overflow:hidden"><div class="gantt"><div class="gi" style="width:' + W + 'px">' + wk + '<div style="position:relative">' + fr + '<span class="now" style="left:' + (LW + TODAY * DW + DW / 2) + 'px"></span>' + out + "</div></div></div>" +
     '<div class="legend"><span><span class="sw2" style="background:var(--chart);opacity:.3"></span>Friday selling day</span><span><span class="sw2" style="background:var(--fg);width:2px;height:12px"></span>Today</span><span><span class="sw2" style="border:1px dashed var(--muted)"></span>Estimate or hold</span></div></div>' : none("Shoots, launches and money dates land here with the first scan.");
   return topbar() + head("Timeline", "Next 6 weeks. Shoots, launches, money dates.") + g + sec("Coming up", "next 14 days") + agenda(TODAY, TODAY + 13) + '<div style="height:24px"></div>';
+}
+
+/* ---------- Money: every account, what it earns, the moves and the plan ----------
+   Sheet tabs accounts / moves / plan. side: eltio | personal | pension | owed. rate = % a year (AER, or APR for owed).
+   amount = what's in it (or owed) as of as_of, typed in from Elliot's screenshots; blank = not known yet. Nothing here is in this file. */
+/* new hub features go behind ?preview=1 until Elliot says it looks right. Sign-in drops the query, so the choice is remembered on this device (?preview=0 turns it off). */
+var PREVIEW = /[?&]preview=1\b/.test(location.search);
+(function () { try { if (PREVIEW) localStorage.setItem("hub-preview", "1"); else if (/[?&]preview=0\b/.test(location.search)) localStorage.removeItem("hub-preview"); else PREVIEW = localStorage.getItem("hub-preview") === "1"; } catch (e) {} })();
+var MSIDE = [["eltio", "Eltio (company money)"], ["personal", "Personal savings & current"], ["pension", "Pension"], ["owed", "What you owe"]];
+function acc(id) { return rows("accounts").filter(function (a) { return a.id === id; })[0]; }
+function perYear(a) { var x = num(a.amount), r = num(a.rate); return x === null || r === null ? null : Math.round(x * r / 100); }
+function sumOf(L) { var t = 0, k = 0; L.forEach(function (a) { var x = num(a.amount); if (x !== null) { t += x; k++; } }); return k ? t : null; }
+function gbp(v) { var x = num(v); return x === null ? "–" : "£" + Math.round(x).toLocaleString("en-GB"); }
+function accRow(a) {
+  var y = perYear(a), d = di(a.as_of), old = d !== null && TODAY - d > 35, owed = a.side === "owed";
+  var rate = a.rate !== "" ? (num(a.rate) === 0 && !a.rate_note ? "no interest" : esc(a.rate) + "%" + (a.rate_note ? " " + esc(a.rate_note) : "")) : esc(a.rate_note || "");
+  var earn = y === null ? "" : owed ? "costs ~" + gbp(y) + "/yr" : "~" + gbp(y) + "/yr · " + gbp(y / 12) + "/mo";
+  var amt = a.amount !== "" ? '<b class="amt">' + gbp(a.amount) + "</b>" + '<span class="faint" style="font-size:11px">' + (old ? "old? · " : "") + (a.as_of ? "at " + esc(String(a.as_of).slice(0, 10)) : "") + "</span>" : '<b class="amt faint">–</b>';
+  var lines = [rate, earn, a.ends ? "until " + esc(a.ends) : ""].filter(Boolean).join(" · ");
+  var inner = '<div class="acc-l"><span class="t"><b style="font-weight:500">' + esc(a.name) + '</b></span><span class="muted" style="font-size:12px">' + esc(a.what) + "</span>" +
+    (lines ? '<span class="faint" style="font-size:12px">' + lines + "</span>" : "") +
+    (a.keep ? '<span style="font-size:12px"><span class="faint">Keep: </span>' + esc(a.keep) + "</span>" : "") +
+    (a.next ? '<span class="nx">' + ic("chev") + esc(a.next) + "</span>" : "") + '</div><div class="acc-r">' + amt + "</div>";
+  return /^https:\/\//.test(a.link) ? '<a class="r acc tap" href="' + esc(a.link) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="r acc">' + inner + "</div>";
+}
+function vMoney() {
+  var A = rows("accounts").slice().sort(function (x, y) { return (num(x.order) || 99) - (num(y.order) || 99); }), M = rows("moves"), P = rows("plan");
+  var h = topbar() + head("Money", "Every account, what it's for, what it earns and the plan. Private to you: it only loads once you're signed in.");
+  if (!A.length) return h + none("Accounts land here once Claude fills the accounts tab of your Mission control sheet.");
+  var bySide = function (s) { return A.filter(function (a) { return a.side === s; }); };
+  var saved = sumOf(bySide("personal")), res = sumOf(bySide("eltio")), pen = sumOf(bySide("pension"));
+  var yr = 0, ky = 0; A.forEach(function (a) { var y = perYear(a); if (y !== null && a.side !== "owed") { yr += y; ky++; } });
+  var cost = 0; bySide("owed").forEach(function (a) { var y = perYear(a); if (y) cost += y; });
+  var known = A.filter(function (a) { return a.side !== "owed" && a.amount !== ""; }).length, all = A.filter(function (a) { return a.side !== "owed"; }).length;
+  h += '<div class="kpis four">' + kpi("Personal savings", saved === null ? "–" : gbp(saved), "cash & ISAs") + kpi("Eltio reserves", res === null ? "–" : gbp(res), "company money, not yours yet") +
+    kpi("Pension", pen === null ? "–" : gbp(pen), "SIPP & old pots, invested") + kpi("Earns a year", ky ? "~" + gbp(yr) : "–", ky ? "at today's rates" + (cost ? " · debt costs ~" + gbp(cost) : "") : "add amounts to see") + "</div>";
+  if (known < all) h += '<p class="note" style="padding:8px 18px 0">' + known + " of " + all + " amounts in. Send Claude a screenshot of the rest to fill them in.</p>";
+  MSIDE.forEach(function (s) { var L = bySide(s[0]); if (!L.length) return; var t = sumOf(L); h += sec(s[1], t === null ? "" : gbp(t)) + '<div class="card rows cardpad">' + L.map(accRow).join("") + "</div>"; });
+  if (P.length) h += sec("The plan", "in order") + '<div class="card rows cardpad">' + P.map(function (p) {
+    var dn = /^(yes|done|x|true)$/i.test(p.done), a = acc(p.account);
+    return '<div class="r plan' + (dn ? " done" : "") + '"><span class="ck">' + (dn ? ic("check") : "") + '</span><span class="t" style="white-space:normal"><b style="font-weight:500">' + esc(p.title) + "</b>" + (p.detail ? '<br><span class="muted" style="font-size:12px">' + esc(p.detail) + "</span>" : "") + '</span><span class="w">' + esc(p.when) + (a ? "<br><small>" + esc(a.name) + "</small>" : "") + "</span></div>"; }).join("") + "</div>";
+  var MV = M.slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); }).slice(0, 15);
+  h += sec("Moves", M.length ? "newest first" : "") + (MV.length ? '<div class="card rows cardpad">' + MV.map(function (m) { var a = acc(m.account), x = num(m.amount);
+    return '<div class="r"><span class="w" style="margin:0;min-width:74px;text-align:left">' + esc(String(m.date).slice(0, 10)) + '</span><span class="t" style="white-space:normal">' + esc(a ? a.name : m.account) + (m.note ? '<br><span class="faint" style="font-size:12px">' + esc(m.note) + "</span>" : "") + '</span><span class="w" style="color:' + (x !== null && x < 0 ? "var(--muted)" : "var(--fg)") + '">' + (x === null ? esc(m.amount || "amount?") : (x < 0 ? "−" : "+") + gbp(Math.abs(x))) + "</span></div>"; }).join("") + "</div>" : none("Moves land here as you tell Claude about them."));
+  return h + '<p class="note" style="padding:12px 18px 0">Amounts are what you\'ve told Claude or what an export shows, at the date beside each one. Rates move: Claude checks them on money day (the 1st).</p><div style="height:24px"></div>';
+}
+
+/* iPhone Calendar month view (preview) */
+function vTime3(mac) {
+  HELP.time = { tip: "", L: [["The month", "Like the iPhone Calendar. Dots show what is on each day, colour by area; on a Mac you see the names. Red is today."], ["Tap a day", "Its events show underneath. A dashed bar means a hold or an estimate. Tap one to change or remove it."], ["Coming up", "The next 14 days as a list."]] };
+  var T = evs(), base = new Date(NOW.getFullYear(), NOW.getMonth() + (S.calM || 0), 1), sel = S.calD != null ? S.calD : TODAY;
+  function onDay(i) { return T.filter(function (e) { var s = di(e.start), en = di(e.end) !== null ? di(e.end) : s; return s !== null && s <= i && en >= i; }); }
+  function tm(t) { var m = /(\d{1,2}[:.]\d{2})\s*$/.exec(t); return m ? m[1].replace(".", ":") : ""; }
+  function clean(t) { return String(t).replace(/,\s*\d{1,2}[:.]\d{2}\s*$/, ""); }
+  var first = (base.getDay() + 6) % 7, dim = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+  var cells = ""; for (var k = 0; k < first; k++) cells += '<div class="cd empty"></div>';
+  for (var d = 1; d <= dim; d++) { var dt = new Date(base.getFullYear(), base.getMonth(), d), i = Math.round((dt - START) / 864e5), E = onDay(i);
+    cells += '<button type="button" class="cd' + (i === TODAY ? " today" : "") + (i === sel ? " sel" : "") + (i < TODAY ? " past" : "") + '" data-act="calday" data-i="' + i + '"><span class="n">' + d + "</span>" +
+      (mac ? '<span class="evs">' + E.slice(0, 3).map(function (e) { return '<span class="ev" ' + av(e.area) + '>' + esc(clean(e.title)) + "</span>"; }).join("") + (E.length > 3 ? '<span class="more">+' + (E.length - 3) + " more</span>" : "") + "</span>"
+        : '<span class="dts">' + E.slice(0, 3).map(function (e) { return '<i style="background:var(--' + e.area + ')"></i>'; }).join("") + "</span>") + "</button>"; }
+  var cal = '<div class="card ios"><div class="mh"><b>' + ["January","February","March","April","May","June","July","August","September","October","November","December"][base.getMonth()] + " " + base.getFullYear() + '</b><span><button type="button" class="btn icon sm ghost" data-act="calm" data-d="-1">' + ic("left") + '</button><button type="button" class="btn sm ghost" data-act="calm" data-d="0">Today</button><button type="button" class="btn icon sm ghost" data-act="calm" data-d="1">' + ic("chev") + "</button></span></div>" +
+    '<div class="dow">' + ["M","T","W","T","F","S","S"].map(function (x) { return "<span>" + x + "</span>"; }).join("") + '</div><div class="grid">' + cells + "</div></div>";
+  var L = onDay(sel), sd = dayAt(sel);
+  var list = '<div class="card rows cardpad dayl"><div class="cap">' + (sel === TODAY ? "Today · " : "") + DOW[sd.getDay()] + " " + sd.getDate() + " " + MON[sd.getMonth()] + "</div>" + (L.length ? L.map(function (e) { var soft = e.kind === "hold" || e.kind === "est", en = di(e.end);
+    return '<div class="r tap" data-act="ev" data-r="' + e._r + '" ' + av(e.area) + '><span class="tm">' + (tm(e.title) || (en !== null && en !== di(e.start) ? "multi-day" : "all-day")) + '</span><span class="bar' + (soft ? " soft" : "") + '"></span><span class="t" style="white-space:normal">' + esc(clean(e.title)) + (soft || (en !== null && en !== di(e.start)) ? '<br><span class="faint" style="font-size:12px">' + [soft ? (e.kind === "hold" ? "Hold" : "Estimate") : "", en !== null && en !== di(e.start) ? fmt(di(e.start)) + " to " + fmt(en) : ""].filter(Boolean).join(" · ") + "</span>" : "") + "</span></div>"; }).join("") : '<div class="r"><span class="faint">Nothing on</span></div>') + "</div>";
+  return topbar() + head("Timeline", "Like your Calendar: dots show what's on. Tap a day to see it.") + '<div class="pad0">' + cal + list + "</div>" + sec("Coming up", "next 14 days") + agenda(TODAY, TODAY + 13) + '<div style="height:24px"></div>';
 }
 
 /* ---------- Inbox + Ask ---------- */
@@ -646,16 +717,16 @@ function calSheet() {
 function fbSheet() { return '<div class="scrim" data-act="closefb"></div><div class="sheet" role="dialog" aria-label="Feedback"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:600">What should change?</b><button type="button" class="btn ghost sm" data-act="closefb">Close</button></div><textarea class="ta" id="fb-in" placeholder="Rough is fine. It goes to os-feedback.md and the top 3 get looked at every week."></textarea><button type="button" class="btn primary" data-act="savefb">Send</button></div>'; }
 
 /* ---------- shell ---------- */
-var NAV = [["today", "Today", "home"], ["apps", "Apps", "grid"], ["mkt", "Marketing", "mega"], ["time", "Timeline", "gantt"], ["links", "Links", "out"], ["ask", "Ask", "spark"]];
+var NAV = [["today", "Today", "home"]].concat(PREVIEW ? [["money", "Money", "pound"]] : []).concat([["apps", "Apps", "grid"], ["mkt", "Marketing", "mega"], ["time", "Timeline", "gantt"], ["links", "Links", "out"], ["ask", "Ask", "spark"]]);
 function isMac() { return window.matchMedia("(min-width: 900px)").matches; }
 function tabbar() { return '<nav class="tabbar" aria-label="Views">' + NAV.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] || (S.tab === "inbox" && t[0] === "today") ? "on" : "") + '">' + ic(t[2]) + t[1] + "</button>"; }).join("") + "</nav>"; }
-function body(mac) { return S.tab === "today" ? vToday(mac) : S.tab === "apps" ? vApps() : S.tab === "mkt" ? vMkt() : S.tab === "time" ? vTime(mac) : S.tab === "links" ? vLinks() : vInbox(); }
+function body(mac) { return S.tab === "today" ? vToday(mac) : S.tab === "apps" ? vApps() : S.tab === "mkt" ? vMkt() : S.tab === "time" ? (PREVIEW ? vTime3(mac) : vTime(mac)) : S.tab === "links" ? vLinks() : S.tab === "money" ? vMoney() : vInbox(); }
 function macView() {
   var L = list(); if (S.i >= L.length) S.i = 0; var x = L[S.i], cnt = { today: left(), inbox: rows("ideas").length };
   var side = '<div class="side"><div class="nav2">' + NAV.concat([["inbox", "Inbox", "inbox"]]).map(function (t) { return '<button type="button" class="li' + (S.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + ic(t[2]) + t[1] + '<span class="faint" style="margin-left:auto">' + (cnt[t[0]] || "") + "</span></button>"; }).join("") + "</div>" +
     (S.tab === "apps" ? rows("apps").map(function (a) { return '<button type="button" class="li' + (S.app === a.id ? " on" : "") + '" data-app="' + esc(a.id) + '"><span class="dot" style="background:' + esc(a.colour) + '"></span>' + esc(a.name) + "</button>"; }).join("") :
       ORDER.map(function (a) { var its = items().filter(function (z) { return z.area === a; }); if (!its.length) return ""; return '<div class="g" ' + av(a) + '><span class="dot"></span>' + AREAS[a] + "</div>" + its.map(function (z) { return '<button type="button" class="li' + (x && z.id === x.id && S.tab === "today" ? " on" : "") + '" data-goto="' + esc(z.id) + '">' + esc(z.title) + "</button>"; }).join(""); }).join("")) + "</div>";
-  var wide = S.tab === "apps" || S.tab === "mkt" || S.tab === "time";
+  var wide = S.tab === "apps" || S.tab === "mkt" || S.tab === "time" || S.tab === "money";
   var mid = S.tab === "ask" ? '<div class="wrap" style="height:100%;display:flex;flex-direction:column">' + vAsk() + "</div>" : '<div class="wrap' + (wide ? " wide" : "") + '">' + body(true) + "</div>";
   var right = wide ? "" : '<div class="rightp">' + chartCard() + '<div><div class="sec" style="padding:0 2px 8px"><h3>Next 7 days</h3></div>' + agenda(TODAY, TODAY + 6).replace("cardpad", "") + "</div></div>";
   return '<div class="view"><div class="macgrid" style="' + (right ? "" : "grid-template-columns:230px minmax(0,1fr)") + '">' + side + '<div class="center">' + mid + "</div>" + right + "</div></div>";
@@ -745,6 +816,8 @@ document.addEventListener("click", function (e) {
   if (a === "copysrc") return copy(FIX[S.src].prompt, null);
   if (a === "guide") { S.guide = S.tab; return render(); }
   if (a === "kx") { S.kx = d.k; return render(); }
+  if (a === "calm") { var dm = +d.d; S.calM = dm ? (S.calM || 0) + dm : 0; if (!dm) S.calD = null; return render(); }
+  if (a === "calday") { S.calD = +d.i; return render(); }
   if (a === "closekx") { S.kx = null; return render(); }
   if (a === "kxgo") { S.kx = null; return goTo(d.go); }
   if (a === "closeguide") { S.guide = false; return render(); }

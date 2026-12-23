@@ -1,0 +1,233 @@
+<!doctype html><html><head><meta name="robots" content="noindex"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="../frame.js"></script></head><body>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aglo Site Preview</title>
+<meta name="description" content="A quiet iPhone home screen. Just the sky and the five apps you need. Everything else takes ten press-ups.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<style>
+:root{--ink:#F7F5F0;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0B0B0A}
+body{color:var(--ink);font:400 16px/1.4 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font:400 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+/* the sky: fixed behind everything, moves through one day as you scroll */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.sky{position:absolute;inset:0}
+.sun{position:absolute;width:130vmax;height:90vmax;margin:-45vmax 0 0 -65vmax;background:radial-gradient(closest-side,rgba(255,238,212,.5),rgba(255,238,212,0));pointer-events:none;transition:opacity .6s}
+.grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+header .r{justify-self:end;display:flex;gap:18px}
+header .word{font:400 22px/1 var(--sans);letter-spacing:-.02em}
+header .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+main{position:relative;z-index:1}
+section{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:96px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));gap:20px}
+.big{font-size:clamp(30px,4.2vw,56px);line-height:1.04;letter-spacing:-.035em;margin:0;max-width:18ch;font-weight:400;text-wrap:balance}
+.hero{justify-content:space-between}
+.hero .mid{flex:1;display:grid;place-content:center;text-align:center;gap:14px}.hero .name{margin:0;font-weight:400;font-size:clamp(22px,2.4vw,32px);letter-spacing:-.02em;line-height:1.15}.hero .name .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+.breath{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:28px;pointer-events:none;transition:opacity .9s}
+.breath.gone{opacity:0}
+.breath i{display:block;width:min(44vw,200px);aspect-ratio:1;border-radius:50%;border:1px solid currentColor;background:rgba(255,255,255,.07);transform:scale(.45);transition:transform 1.3s cubic-bezier(.45,0,.55,1)}
+.breath.in i{transform:scale(1)}
+.breath p{margin:0;transition:opacity .2s}
+header,.hero .mid,.hero .corners{transition:opacity 1s}
+body.intro header,body.intro .hero .mid,body.intro .hero .corners{opacity:0}
+.corners{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;padding-bottom:clamp(24px,6vh,64px)}
+.corners .cta{font-size:16px;padding:13px 22px}
+.corners .more{font-size:16px;opacity:.9}
+.corners .more:hover{opacity:1}
+.tasks{display:flex;flex-wrap:wrap;gap:8px;max-width:760px}
+.pill{border:1px solid currentColor;border-radius:999px;padding:8px 14px;opacity:.9}
+.note{max-width:46ch;font-size:clamp(16px,1.35vw,19px);line-height:1.45;opacity:.78}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:100%;max-width:760px;margin:clamp(16px,3vh,32px) auto 0}
+@media (max-width:600px){.price{grid-template-columns:1fr}}
+.card{padding:22px 18px;display:grid;gap:8px;justify-items:center;text-align:center;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent)}
+@media (min-width:601px){.card{border-top:0;border-left:1px solid color-mix(in srgb,currentColor 22%,transparent)}.card:first-child{border-left:0}}
+.card .p{font-size:clamp(28px,2.8vw,38px);letter-spacing:-.03em;line-height:1}
+.card .note{font-size:15px}
+.cta{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 22px;background:var(--ink);color:#121211;font-size:17px;width:max-content;}
+body.light .cta{color:#F7F5F0}
+.su{display:grid;gap:12px;width:100%;max-width:560px}
+.su-row{display:flex;gap:8px;flex-wrap:wrap}
+.su input[type=email]{flex:1 1 220px;min-width:0;height:52px;padding:0 22px;border-radius:999px;border:0;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:inherit;font:400 16px var(--sans)}
+.su input[type=email]::placeholder{color:currentColor;opacity:.6}
+.su input[type=email]:focus{outline:1px solid currentColor;outline-offset:0}
+.su .cta{border:0;cursor:pointer;font-family:var(--sans);height:52px;padding:0 22px}
+.su .cta:disabled{opacity:.6}
+.su-done{min-height:1.3em;margin:0}
+.su-done a{text-decoration:underline}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+@media (max-width:600px){header .r a.hide{display:none}}
+@media (prefers-reduced-motion:reduce){.sun{transition:none}}
+
+/* --- how it works: a calm stack. Each screen sits in the page, nothing pins --- */
+.feat{min-height:0;justify-content:flex-start;align-items:center;text-align:center;padding:clamp(96px,14vh,160px) 16px 0;gap:0}
+.feat .txt{display:grid;gap:12px;justify-items:center;width:100%;max-width:640px}
+.feat .txt p{max-width:36ch}
+.feat h2{font-size:clamp(30px,4.2vw,56px);line-height:1.04;letter-spacing:-.035em;margin:0;font-weight:400;text-wrap:balance}
+.feat p{margin:0;font-size:clamp(16px,1.35vw,19px);line-height:1.45;opacity:.78;text-wrap:pretty}
+.device{position:relative;margin-top:clamp(40px,6vh,64px);width:min(68vw,330px);aspect-ratio:390/844;border-radius:13.5%/6.3%;padding:2.6%;background:#0B0B0A;box-shadow:inset 0 0 0 1.5px #3b3b38,inset 0 0 0 3px #0B0B0A,inset 0 0 0 3.6px #2a2a28,0 50px 90px -30px rgba(0,0,0,.45),0 20px 40px -20px rgba(0,0,0,.3)}
+.device img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:11%/5.1%;background:#0B0B0A}
+.feat:first-of-type{padding-top:clamp(64px,10vh,120px)}
+.quiet{min-height:0;align-items:center;text-align:center;padding:clamp(120px,18vh,200px) 16px 0}
+.quiet .note{margin:0 auto}
+.wm{letter-spacing:-.05em;word-spacing:.2em;white-space:nowrap;text-decoration:none;color:inherit}.wm i{display:inline-block;width:.5em;height:.25em;margin-left:.035em;border-radius:.25em .25em 0 0;background:currentColor}.hero .name .wm{word-spacing:.04em}
+</style><link rel="icon" href="icon.svg" type="image/svg+xml">
+
+
+<script>/* the opening breath: once a visit, only from the top of the page */
+var INTRO=(function(){try{if(sessionStorage.getItem("aglo-intro"))return false;sessionStorage.setItem("aglo-intro","1")}catch(e){}return scrollY<10&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches})();
+if(INTRO)document.body.classList.add("intro");</script>
+<div class="bg" aria-hidden="true"><div class="sky" id="sky"></div><div class="sun" id="sun"></div><div class="grain"></div></div>
+
+<header>
+  <span class="mono"><span class="dot"></span><span id="clock">--:--</span> London</span>
+  <a class="word" href="#top" aria-label="aglo"><span class="wm">a gl<i></i></span></a>
+  <span class="r mono"><a class="hide" href="#how">How it works</a><a href="support/">Help</a></span>
+</header>
+
+<main id="top">
+  <section class="hero" data-t="now">
+    <div></div>
+    <div class="mid"><h1 class="name"><span class="wm" aria-label="aglo">a gl<i></i></span>A quiet home screen. Just the sky.</h1></div>
+    <div class="corners">
+      <a class="cta" href="https://apps.apple.com/app/id6823607640">On the App Store</a>
+      <a class="more" href="#how">How it works ›</a>
+    </div>
+  </section>
+
+  <section class="feat" id="how" data-t="rise+60">
+    <div class="txt"><span class="mono" data-stamp></span><h2>Just the sky.</h2><p>And the five apps you need. The real sky over your city, right now.</p></div>
+    <div class="device"><img src="img/home-fullStack-day.webp" alt="" width="780" height="1688" loading="eager" decoding="async"></div>
+  </section>
+  <section class="feat" data-t="rise+240">
+    <div class="txt"><span class="mono" data-stamp></span><h2>Six ways to lay it out.</h2><p>Pick one, and the sky lines up across every widget.</p></div>
+    <div class="device"><img src="img/home-thumbStack-day.webp" alt="" width="780" height="1688" loading="lazy" decoding="async"></div>
+  </section>
+  <section class="feat" data-t="rise+380">
+    <div class="txt"><span class="mono" data-stamp></span><h2>Some apps ask first.</h2><p>Everything else is off your home screen. You pick what it takes to open each one.</p></div>
+    <div class="device"><img src="img/tasks.webp" alt="" width="780" height="1688" loading="lazy" decoding="async"></div>
+  </section>
+  <section class="feat" data-t="set-60">
+    <div class="txt"><span class="mono" data-stamp></span><h2>Ten press-ups for Instagram.</h2><p>Or fifteen squats, or three slow breaths. The front camera counts and records nothing.</p></div>
+    <div class="device"><img src="img/pressups.webp" alt="" width="780" height="1688" loading="lazy" decoding="async"></div>
+  </section>
+  <section class="feat" data-t="set+150">
+    <div class="txt"><span class="mono" data-stamp></span><h2>Quiet after nine.</h2><p>Lock apps on a schedule. Five minutes is always there for emergencies.</p></div>
+    <div class="device"><img src="img/nightlock.webp" alt="" width="780" height="1688" loading="lazy" decoding="async"></div>
+  </section>
+
+  <section class="quiet" data-t="set+240">
+    <span class="mono" data-stamp></span>
+    <h2 class="big">Nothing leaves your phone.</h2>
+    <p class="note">No account, no ads, no tracking. The camera counts reps and keeps nothing. <a href="privacy/" style="text-decoration:underline;text-underline-offset:3px">Privacy</a></p>
+  </section>
+
+  <section id="get" data-t="23:10" style="align-items:center;text-align:center;padding-top:clamp(120px,18vh,200px)">
+    <span class="mono" data-stamp></span>
+    <h2 class="big">Live in the afterglow.</h2>
+    <div class="price">
+      <div class="card"><span class="mono">Monthly</span><span class="p">£3.99</span><span class="note">A month. Cancel any time.</span></div>
+      <div class="card"><span class="mono">Yearly</span><span class="p">£17.99</span><span class="note">A year. Works out at £1.50 a month.</span></div>
+      <div class="card"><span class="mono">Lifetime</span><span class="p">£24.99</span><span class="note">Once. Yours for good.</span></div>
+    </div>
+    <p class="note">Monthly &amp; yearly start with a free week. Every app, every task, schedules.</p>
+    <a class="cta" href="https://apps.apple.com/app/id6823607640" style="margin-top:8px">Get it on the App Store</a>
+    <form class="su" style="margin-top:clamp(40px,6vh,72px);justify-items:center" data-signup data-app="aglo" data-list="launch" data-done="Thanks. Only big updates, nothing else." novalidate>
+      <span class="mono">Updates by email, rarely</span>
+      <div class="su-row"><label class="sr" for="su-em">Your email</label><input id="su-em" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="cta" type="submit">Keep me posted</button></div>
+      <p class="su-done mono" role="status" aria-live="polite"></p>
+    </form>
+    <footer class="mono" style="margin-top:clamp(72px,12vh,140px);width:100%;text-align:left">
+      <span>© 2026 Eltio Studio Ltd</span>
+      <nav><a href="privacy/">Privacy</a><a href="support/">Help</a><a href="mailto:hello@eltio.studio">hello@eltio.studio</a></nav>
+    </footer>
+  </section>
+</main>
+
+
+<script>
+/* London sun maths (NOAA), same as the app */
+var LAT=51.5072,LON=-0.1276;
+function rad(d){return d*Math.PI/180}
+function ldnOffset(){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",timeZoneName:"short"}).formatToParts(new Date());var n=p.find(function(x){return x.type==="timeZoneName"}).value;return n.indexOf("+1")>=0||n==="BST"?1:0}catch(e){return 0}}
+var TZ=ldnOffset();
+function solar(mins){
+  var now=new Date(),y=now.getFullYear(),doy=Math.floor((now-new Date(y,0,0))/864e5);
+  var g=2*Math.PI/365*(doy-1+(mins/60-12)/24);
+  var eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  var dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  var ha=rad((mins+eot+4*LON-60*TZ)/4-180),lat=rad(LAT);
+  var el=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha))*180/Math.PI;
+  var cosH=(Math.cos(rad(90.833))-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));
+  var H=Math.acos(Math.max(-1,Math.min(1,cosH)))*180/Math.PI,noon=720-4*LON-eot+60*TZ;
+  return {el:el,rise:noon-4*H,set:noon+4*H};
+}
+var STOPS=[[-18,"#070A14","#0E1322","#151B2C"],[-10,"#0D1430","#1B2346","#3A3C63"],[-4,"#1C2A57","#4F5170","#B98A86"],[0,"#34497E","#9C8C90","#F0A77A"],[5,"#5272A8","#C4B8B0","#F6C99C"],[12,"#6F95C8","#B9CDE4","#EFDDC6"],[30,"#7FA6D6","#B7D0EA","#E3EDF5"],[90,"#6E9AD2","#AFCBEA","#DDE9F4"]];
+function hx(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function mixA(A,B,t){return A.map(function(v,i){return Math.round(v+(B[i]-v)*t)})}
+function field(el){
+  var i=0;while(i<STOPS.length-2&&el>STOPS[i+1][0])i++;
+  var a=STOPS[i],b=STOPS[i+1],t=Math.max(0,Math.min(1,(el-a[0])/(b[0]-a[0])));
+  var T=mixA(hx(a[1]),hx(b[1]),t),M=mixA(hx(a[2]),hx(b[2]),t),B=mixA(hx(a[3]),hx(b[3]),t);
+  var c=mixA(M,B,.35),c2=mixA(T,M,.6);
+  return {bg:"linear-gradient(180deg,rgb("+c2+"),rgb("+c+") 70%)",light:pickDark(c)};
+}
+/* pick the ink with more contrast against the lower sky, where the text sits */
+function lum(c){return c.map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i]},0)}
+function pickDark(c){var L=lum(c),dark=(L+.05)/(lum([18,18,17])+.05),light=(lum([247,245,240])+.05)/(L+.05);return dark>light}
+function hm(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function nowMins(){var n=new Date();return ((n.getUTCHours()*60+n.getUTCMinutes()+60*TZ)%1440+1440)%1440}
+function toM(s){var S=solar(720),m=s.match(/^(rise|set|noon)([+-]\d+)?$/);if(m){var base=m[1]==="rise"?S.rise:m[1]==="set"?S.set:(S.rise+S.set)/2;return Math.round(base+(+m[2]||0))}var p=s.split(":");return +p[0]*60+ +p[1]}
+
+var sky=document.getElementById("sky"),sun=document.getElementById("sun"),secs=[].slice.call(document.querySelectorAll("section[data-t]"));
+function label(m){var s=solar(m);if(Math.abs(m-s.rise)<40)return "first light";if(Math.abs(m-s.set)<40)return "sunset";if(m>s.set+40||m<s.rise-40)return "night";return m<720?"morning":m<1020?"afternoon":"evening"}
+secs.forEach(function(s){var st=s.querySelector("[data-stamp]");if(st){var m=toM(s.dataset.t);st.textContent=hm(m)+" · "+label(m)}});
+
+function paint(m){
+  var s=solar(m);paintAt(s.el,10+Math.max(0,Math.min(1,(m-s.rise)/(s.set-s.rise)))*80);
+}
+function paintAt(el,x){
+  var f=field(el);
+  sky.style.background=f.bg;
+  sun.style.left=x+"%";sun.style.top=(62-Math.min(el,50)*.9)+"%";sun.style.opacity=el<-2?0:1;
+  document.body.style.color=f.light?"#121211":"#F7F5F0";
+  document.body.classList.toggle("light",f.light);
+  document.documentElement.style.setProperty("--ink",f.light?"#121211":"#F7F5F0");
+}
+/* scroll position picks a minute: each section has its own time, the sky blends between them */
+function update(){
+  var y=scrollY+innerHeight*.5,pts=secs.map(function(s){return [s.offsetTop+s.offsetHeight*.5,s.dataset.t==="now"?nowMins():toM(s.dataset.t)]});
+  var m=pts[0][1];
+  for(var i=0;i<pts.length-1;i++){if(y>=pts[i][0]&&y<=pts[i+1][0]){var a=pts[i][1],b=pts[i+1][1],t=(y-pts[i][0])/(pts[i+1][0]-pts[i][0]);if(b<a)b+=1440;m=a+(b-a)*t;break}if(y>pts[i+1][0])m=pts[i+1][1]}
+  paint(m%1440);
+}
+var raf=0;window.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;update()})},{passive:true});
+window.addEventListener("resize",update);
+function tick(){document.getElementById("clock").textContent=hm(nowMins())}
+tick();setInterval(tick,15000);update();
+
+/* live bits inside the app moments */
+function uiTick(){var m=nowMins(),S=solar(720);document.querySelectorAll("[data-live]").forEach(function(e){e.textContent=hm(m)});document.querySelectorAll("[data-sunset]").forEach(function(e){e.textContent=hm(S.set)});document.querySelectorAll("[data-riseset]").forEach(function(e){e.textContent="Rise "+hm(S.rise)+" · Set "+hm(S.set)})}
+uiTick();setInterval(uiTick,15000);
+
+/* the site takes one breath for you: the sky rises to now on the way in, then the page opens */
+if(INTRO)(function(){
+  var m=nowMins(),s=solar(m),to=s.el,from=Math.min(to-10,-12),x=10+Math.max(0,Math.min(1,(m-s.rise)/(s.set-s.rise)))*80;
+  var o=document.createElement("div");o.className="breath";o.setAttribute("aria-hidden","true");o.innerHTML='<i></i><p class="mono">Breathe in</p>';
+  document.body.appendChild(o);var lab=o.querySelector("p"),t0=performance.now(),RISE=1300,raf2=0,T=[],done=false;
+  paintAt(from,x);
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  function frame(now){var t=Math.min(1,(now-t0)/RISE);paintAt(from+(to-from)*ease(t),x);if(t<1)raf2=requestAnimationFrame(frame)}
+  requestAnimationFrame(function(){o.classList.add("in");t0=performance.now();raf2=requestAnimationFrame(frame)});
+  T.push(setTimeout(function(){lab.style.opacity=0;setTimeout(function(){lab.textContent="Breathe out";lab.style.opacity=1},200);o.classList.remove("in")},RISE+100));
+  T.push(setTimeout(finish,RISE+100+1200));
+  function finish(){if(done)return;done=true;T.forEach(clearTimeout);cancelAnimationFrame(raf2);update();
+    o.classList.add("gone");document.body.classList.remove("intro");setTimeout(function(){o.remove()},900);
+    ["wheel","touchstart","keydown","pointerdown"].forEach(function(e){removeEventListener(e,finish)})}
+  ["wheel","touchstart","keydown","pointerdown"].forEach(function(e){addEventListener(e,finish,{passive:true})});
+})();
+</script>
+</body></html>

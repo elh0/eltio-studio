@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Markers</title>
+<meta name="theme-color" content="#0B0B0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Markers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--ink:#0B0B0A;--paper:#F3F3F0;--grey:#8A8A83;--line:#DCDCD6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--paper);color:var(--ink);font:400 13px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
+.up{text-transform:uppercase}
+.g{color:var(--grey)}
+
+/* setup */
+#setup{min-height:100%;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 28px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px}
+.prev-wrap{display:flex;justify-content:center;margin:4px 0 30px}
+#prev{width:132px;height:270px;border-radius:22px;overflow:hidden;outline:1px solid var(--ink);outline-offset:5px;position:relative}
+#prev svg{display:block;width:100%;height:100%}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+.row>span{flex:0 0 auto;padding-top:1px}
+.opts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px}
+.opts button{text-transform:uppercase;color:var(--grey);padding:1px 0}
+.opts button.on{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.stepper{display:flex;align-items:center;gap:18px}
+.stepper button{width:28px;height:28px;border:1px solid var(--ink);border-radius:50%;line-height:1}
+.go{margin-top:28px;width:100%;height:56px;background:var(--ink);color:var(--paper);text-transform:uppercase;border-radius:2px}
+.ghost{margin-top:10px;width:100%;height:48px;border:1px solid var(--ink);text-transform:uppercase;border-radius:2px}
+.tips{margin-top:26px;color:var(--grey)}
+.tips p+p{margin-top:6px}
+
+/* display */
+#show{position:fixed;inset:0;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#show svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none}
+#hold{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:10px 14px;text-transform:uppercase;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#hold i{display:block;height:1px;background:var(--paper);margin-top:7px;width:0}
+#hold.on{opacity:1}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:10px 14px;text-transform:uppercase;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1}
+
+/* share */
+#share{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:22px}
+#qr{width:min(68vw,300px);height:min(68vw,300px)}
+#qr svg{width:100%;height:100%;display:block}
+#share p{max-width:300px}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <header><span class="up">Markers</span><span class="g">tracking markers for phones on set</span></header>
+
+  <div class="prev-wrap"><div id="prev"></div></div>
+
+  <div class="row"><span class="up g">Phone no.</span>
+    <div class="stepper"><button data-step="-1" aria-label="down">−</button><span id="nv" class="up">01</span><button data-step="1" aria-label="up">+</button></div>
+  </div>
+  <div class="row"><span class="up g">Screen</span><div class="opts" data-k="bg"></div></div>
+  <div class="row"><span class="up g">Marker</span><div class="opts" data-k="mk"></div></div>
+  <div class="row"><span class="up g">Layout</span><div class="opts" data-k="ly"></div></div>
+  <div class="row"><span class="up g">Colour</span><div class="opts" data-k="col"></div></div>
+  <div class="row"><span class="up g">Size</span><div class="opts" data-k="sz"></div></div>
+  <div class="row"><span class="up g">Level</span><div class="opts" data-k="lv"></div></div>
+  <div class="row"><span class="up g">Number</span><div class="opts" data-k="num"></div></div>
+
+  <button class="go" id="go">Show</button>
+  <button class="ghost" id="sharebtn">Share set to next phone</button>
+
+  <div class="tips">
+    <p>add to home screen for full screen & offline use.</p>
+    <p>turn off auto-brightness, true tone & night shift so every phone matches.</p>
+    <p>hold the screen for two seconds to come back here.</p>
+  </div>
+</main>
+
+<div id="show"><div id="dim"></div><div id="hold">Hold to exit<i></i></div><div id="toast"></div></div>
+
+<div id="share">
+  <span class="up">Next phone</span>
+  <div id="qr"></div>
+  <p class="g">scan with the next phone's camera. it opens with the same look, then set its number.</p>
+  <button class="ghost" id="shareclose" style="max-width:300px">Done</button>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+(() => {
+const BG = {
+  green:{fill:'#00B140',tone:'#00853A',label:'Green'},
+  blue:{fill:'#0047BB',tone:'#00308A',label:'Blue'},
+  black:{fill:'#000000',tone:'#2C2C2C',label:'Black'},
+  grey:{fill:'#777777',tone:'#565656',label:'Grey'},
+  white:{fill:'#FFFFFF',tone:'#C4C4C4',label:'White'}
+};
+const OPTS = {
+  bg:[['green','Green'],['blue','Blue'],['black','Black'],['grey','Grey'],['white','White']],
+  mk:[['cross','Cross'],['x','X'],['dot','Dot'],['check','Checker'],['none','None']],
+  ly:[['centre','Centre'],['corners','Corners'],['grid','Grid']],
+  col:[['tone','Tone'],['white','White'],['black','Black']],
+  sz:[['s','S'],['m','M'],['l','L']],
+  lv:[['100','100'],['75','75'],['50','50'],['25','25']],
+  num:[['on','On'],['off','Off']]
+};
+const DEF = {n:1,bg:'green',mk:'cross',ly:'centre',col:'tone',sz:'m',lv:'100',num:'on'};
+const KEYS = ['bg','mk','ly','col','sz','lv','num'];
+
+let st = Object.assign({}, DEF);
+try { Object.assign(st, JSON.parse(localStorage.getItem('markers') || '{}')); } catch(e){}
+// a shared link sets the look (not the phone number)
+if (location.hash.length > 1) {
+  const h = new URLSearchParams(location.hash.slice(1));
+  KEYS.forEach(k => { const v = h.get(k); if (v && OPTS[k].some(o => o[0] === v)) st[k] = v; });
+  if (h.get('n')) st.n = Math.min(99, Math.max(1, parseInt(h.get('n'), 10) || 1));
+  history.replaceState(null, '', location.pathname);
+}
+const save = () => { try { localStorage.setItem('markers', JSON.stringify(st)); } catch(e){} };
+
+const pad = n => String(n).padStart(2, '0');
+const NS = 'http://www.w3.org/2000/svg';
+
+function markColour(s){
+  if (s.col === 'white') return '#FFFFFF';
+  if (s.col === 'black') return '#000000';
+  return BG[s.bg].tone;
+}
+
+function shape(g, kind, x, y, L, c){
+  // L = half-length of the marker; stroke scales with it
+  const w = Math.max(1, L * 0.16);
+  const add = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); g.appendChild(e); return e; };
+  if (kind === 'cross' || kind === 'x') {
+    const p = add('g', {transform:`translate(${x} ${y}) rotate(${kind === 'x' ? 45 : 0})`, fill:c});
+    const r1 = document.createElementNS(NS,'rect'); r1.setAttribute('x',-L); r1.setAttribute('y',-w/2); r1.setAttribute('width',2*L); r1.setAttribute('height',w);
+    const r2 = document.createElementNS(NS,'rect'); r2.setAttribute('x',-w/2); r2.setAttribute('y',-L); r2.setAttribute('width',w); r2.setAttribute('height',2*L);
+    p.appendChild(r1); p.appendChild(r2);
+  } else if (kind === 'dot') {
+    add('circle', {cx:x, cy:y, r:L*0.42, fill:c});
+  } else if (kind === 'check') {
+    const q = L*0.6;
+    add('rect', {x:x-q, y:y-q, width:q, height:q, fill:c});
+    add('rect', {x:x, y:y, width:q, height:q, fill:c});
+  }
+}
+
+function draw(host, w, h, s){
+  host.innerHTML = '';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const bg = document.createElementNS(NS, 'rect');
+  bg.setAttribute('width', w); bg.setAttribute('height', h); bg.setAttribute('fill', BG[s.bg].fill);
+  svg.appendChild(bg);
+  const g = document.createElementNS(NS, 'g'); svg.appendChild(g);
+  const m = Math.min(w, h), c = markColour(s);
+  const base = {s:0.10, m:0.16, l:0.24}[s.sz] * m;
+  const pts = [];
+  if (s.ly === 'centre') pts.push([w/2, h/2, base]);
+  else if (s.ly === 'corners') {
+    // inset clear of rounded corners, notch and home bar
+    const ix = Math.max(w * 0.2, base * 0.8), iy = Math.max(h * 0.16, base * 0.8), L = base * 0.7;
+    pts.push([ix, iy, L], [w-ix, iy, L], [ix, h-iy, L], [w-ix, h-iy, L]);
+  } else {
+    const port = h >= w, cols = port ? 2 : 3, rows = port ? 3 : 2, L = base * 0.6;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) pts.push([w*(k+0.5)/cols, h*(r+0.5)/rows, L]);
+  }
+  if (s.mk !== 'none') pts.forEach(p => shape(g, s.mk, p[0], p[1], p[2], c));
+  if (s.num === 'on') {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', w/2);
+    t.setAttribute('y', s.ly === 'centre' ? h - Math.max(h*0.09, 40) : h/2);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle');
+    t.setAttribute('fill', c); t.setAttribute('font-family', '"Geist Mono",ui-monospace,Menlo,monospace');
+    t.setAttribute('font-size', m * (s.ly === 'centre' ? 0.07 : 0.11));
+    t.setAttribute('letter-spacing', '0.04em');
+    t.textContent = pad(s.n);
+    svg.appendChild(t);
+  }
+  host.appendChild(svg);
+}
+
+/* setup UI */
+const $ = id => document.getElementById(id);
+function renderOpts(){
+  document.querySelectorAll('.opts').forEach(el => {
+    const k = el.dataset.k;
+    el.innerHTML = '';
+    OPTS[k].forEach(([v, label]) => {
+      const b = document.createElement('button');
+      b.textContent = label; if (st[k] === v) b.className = 'on';
+      b.onclick = () => { st[k] = v; save(); refresh(); };
+      el.appendChild(b);
+    });
+  });
+  $('nv').textContent = pad(st.n);
+}
+function refresh(){
+  renderOpts();
+  const p = $('prev');
+  draw(p, 132, 270, st);
+  $('dim').style.opacity = 1 - (+st.lv / 100);
+}
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+  st.n = Math.min(99, Math.max(1, st.n + +b.dataset.step)); save(); refresh();
+});
+
+/* show mode */
+let lock = null, showing = false;
+async function keepAwake(){
+  try { if ('wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); return true; } } catch(e){}
+  return false;
+}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 3200); }
+function paint(){ if (showing) draw($('show').querySelector('.cv') || mkcv(), innerWidth, innerHeight, st); }
+function mkcv(){ const d = document.createElement('div'); d.className = 'cv'; d.style.cssText = 'position:absolute;inset:0'; $('show').prepend(d); return d; }
+
+$('go').onclick = async () => {
+  showing = true;
+  $('setup').style.display = 'none';
+  $('show').style.display = 'block';
+  document.querySelector('meta[name=theme-color]').content = BG[st.bg].fill;
+  document.body.style.background = BG[st.bg].fill;
+  const el = document.documentElement;
+  try { if (el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'}); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch(e){}
+  paint();
+  const ok = await keepAwake();
+  if (!ok) toast('Screen may sleep: set auto-lock to never');
+};
+function exitShow(){
+  showing = false;
+  $('show').style.display = 'none';
+  $('setup').style.display = 'flex';
+  document.querySelector('meta[name=theme-color]').content = '#0B0B0A';
+  document.body.style.background = '';
+  if (lock) { lock.release().catch(()=>{}); lock = null; }
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  refresh();
+}
+addEventListener('resize', paint);
+document.addEventListener('visibilitychange', () => { if (showing && document.visibilityState === 'visible') keepAwake(); });
+
+// hold two seconds to exit, so a knock or a tap never changes anything
+let holdT = null, holdStart = 0, raf = 0;
+const HOLD = 2000;
+function holdDown(e){
+  e.preventDefault();
+  holdStart = performance.now();
+  $('hold').classList.add('on');
+  const bar = $('hold').querySelector('i');
+  const tick = () => {
+    const p = Math.min(1, (performance.now() - holdStart) / HOLD);
+    bar.style.width = (p * 100) + '%';
+    if (p >= 1) { holdUp(); exitShow(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function holdUp(){ cancelAnimationFrame(raf); $('hold').classList.remove('on'); $('hold').querySelector('i').style.width = 0; }
+const sh = $('show');
+sh.addEventListener('pointerdown', holdDown);
+['pointerup','pointercancel','pointerleave'].forEach(ev => sh.addEventListener(ev, holdUp));
+sh.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (showing && e.key === 'Escape') exitShow(); });
+
+/* share set */
+$('sharebtn').onclick = () => {
+  const h = new URLSearchParams();
+  KEYS.forEach(k => h.set(k, st[k]));
+  h.set('n', Math.min(99, st.n + 1));
+  const url = location.origin + location.pathname + '#' + h.toString();
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  $('qr').innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true});
+  $('share').style.display = 'flex';
+};
+$('shareclose').onclick = () => { $('share').style.display = 'none'; };
+
+refresh();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

@@ -64,10 +64,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #show{position:fixed;inset:0;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #show svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #dim{position:absolute;inset:0;background:#000;pointer-events:none}
-#hold{font-size:15px;border-radius:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:12px 18px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-#hold i{display:block;height:2px;border-radius:1px;background:var(--paper);margin-top:7px;width:0}
+#hold{font-size:15px;border-radius:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:#fff;padding:12px 18px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hold i{display:block;height:2px;border-radius:1px;background:#fff;margin-top:7px;width:0}
 #hold.on{opacity:1}
-#toast{font-size:15px;border-radius:12px;position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:var(--paper);padding:12px 18px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
+#toast{font-size:15px;border-radius:12px;position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 30px);transform:translateX(-50%);background:rgba(11,11,10,.82);color:#fff;padding:12px 18px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1}
 .native .webonly{display:none}
 
@@ -150,11 +150,12 @@ const KEYS = ['bg','mk','ly','col','sz','lv','num'];
 
 const Cap = window.Capacitor;
 const NATIVE = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-const plug = n => NATIVE ? ((Cap.Plugins && Cap.Plugins[n]) || Cap.registerPlugin(n)) : null;
+const plug = n => NATIVE ? ((Cap.Plugins && Cap.Plugins[n]) || (Cap.registerPlugin ? Cap.registerPlugin(n) : null)) : null;
+// a missing plugin rejects like a failed call, so one failure can't stop the others
+const call = async (p, method, arg) => p[method](arg);
 const SB = plug('ScreenBrightness'), KA = plug('KeepAwake'), BAR = plug('StatusBar');
 const IOS = NATIVE && Cap.getPlatform() === 'ios';
 if (NATIVE) document.documentElement.classList.add('native');
-let prevBright = null;
 
 let st = Object.assign({}, DEF);
 try { Object.assign(st, JSON.parse(localStorage.getItem('markers') || '{}')); } catch(e){}
@@ -266,11 +267,53 @@ function refresh(){
 // brightness: real screen brightness in the app, a dim layer on the web
 function applyLevel(){
   const v = Math.max(5, Math.min(100, +st.lv)) / 100;
-  if (NATIVE) {
-    $('dim').style.opacity = 0;
-    if (showing && SB) SB.setBrightness({brightness: v}).catch(()=>{});
-  } else $('dim').style.opacity = 1 - v;
+  $('dim').style.opacity = NATIVE && !dimOnly ? 0 : 1 - v;
+  if (!ours || dimOnly) return;
+  if (IOS) remember({was: before, set: v});
+  call(SB, 'setBrightness', {brightness: v}).catch(() => { if (ours) { dimOnly = true; applyLevel(); } });
 }
+
+/* screen brightness in the app
+   On iOS this is the phone's own brightness and it stays changed after the app is
+   gone, so it is handed back on exit and whenever the app leaves the screen. It is
+   also noted in storage, so a crash is put right the next time the app opens.
+   On Android it only affects this app, and -1 hands it back. */
+let wanted = false, ours = false, dimOnly = false, before = null, turn = 0, handing = Promise.resolve();
+const remember = o => { try { o ? localStorage.setItem('markers-bright', JSON.stringify(o)) : localStorage.removeItem('markers-bright'); } catch(e){} };
+async function takeBrightness(){
+  if (!NATIVE || wanted) return;
+  wanted = true;
+  const t = ++turn;
+  await handing; // else we could read our own level back as the phone's
+  if (t !== turn) return;
+  let b = before; // still set if the last hand-back failed
+  if (!IOS) b = -1;
+  else if (b == null) { try { b = (await call(SB, 'getBrightness')).brightness; } catch(e){} }
+  if (t !== turn) return;
+  // never change a brightness we can't put back: use the dim layer instead
+  ours = typeof b === 'number' && (!IOS || (b >= 0 && b <= 1));
+  dimOnly = !ours;
+  before = ours ? b : null;
+  applyLevel();
+}
+function handBack(){
+  wanted = false; turn++;
+  if (!ours) return;
+  ours = false;
+  handing = call(SB, 'setBrightness', {brightness: before}).then(() => { before = null; remember(null); }, () => {});
+}
+// the app died while showing: put the brightness back, unless it has been changed since
+async function recoverBrightness(){
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem('markers-bright')); } catch(e){}
+  if (!o) return;
+  try {
+    const now = (await call(SB, 'getBrightness')).brightness;
+    if (Math.abs(now - o.set) < 0.02) await call(SB, 'setBrightness', {brightness: o.was});
+    remember(null);
+  } catch(e){}
+}
+if (IOS) handing = recoverBrightness();
 $('lv').oninput = e => { st.lv = e.target.value; save(); refresh(); };
 $('num').onclick = () => { st.num = st.num === 'on' ? 'off' : 'on'; save(); refresh(); };
 document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
@@ -280,8 +323,15 @@ document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
 /* show mode */
 let lock = null, showing = false;
 async function keepAwake(){
-  if (NATIVE) { try { await KA.keepAwake(); return true; } catch(e){ return false; } }
-  try { if ('wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); return true; } } catch(e){}
+  if (NATIVE) { try { await call(KA, 'keepAwake'); return true; } catch(e){ return false; } }
+  try {
+    if ('wakeLock' in navigator) {
+      const l = await navigator.wakeLock.request('screen');
+      if (!showing || lock) l.release().catch(()=>{}); // left, or already held
+      else { lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); }
+      return true;
+    }
+  } catch(e){}
   return false;
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 3200); }
@@ -295,38 +345,45 @@ $('go').onclick = async () => {
   document.querySelector('meta[name=theme-color]').content = BG[st.bg].fill;
   document.body.style.background = BG[st.bg].fill;
   const el = document.documentElement;
+  try { paint(); } catch(e) { exitShow(); throw e; } // before the phone is touched
+  applyLevel();
   if (NATIVE) {
-    try { BAR && await BAR.hide(); } catch(e){}
-    try { prevBright = (await SB.getBrightness()).brightness; } catch(e){ prevBright = null; }
+    call(BAR, 'hide').catch(()=>{});
+    takeBrightness();
   } else {
     try { if (el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'}); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); } catch(e){}
+    if (!showing) { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); return; }
+    paint();
   }
-  paint();
-  applyLevel();
   const ok = await keepAwake();
-  if (!ok) toast('Screen may sleep: set auto-lock to never');
+  if (!ok && showing) toast('Screen may sleep: set auto-lock to never');
 };
 function exitShow(){
   showing = false;
+  if (NATIVE) {
+    // hand the phone back as it was, before anything else can go wrong
+    handBack();
+    call(KA, 'allowSleep').catch(()=>{});
+    call(BAR, 'show').catch(()=>{});
+  }
   $('show').style.display = 'none';
   $('setup').style.display = 'flex';
   document.querySelector('meta[name=theme-color]').content = matchMedia('(prefers-color-scheme: dark)').matches ? '#000000' : '#F2F2F7';
   document.body.style.background = '';
   if (lock) { lock.release().catch(()=>{}); lock = null; }
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  if (NATIVE) {
-    // hand the phone back as it was
-    SB.setBrightness({brightness: IOS && prevBright != null ? prevBright : -1}).catch(()=>{});
-    KA.allowSleep().catch(()=>{});
-    BAR && BAR.show().catch(()=>{});
-  }
   refresh();
 }
 addEventListener('resize', paint);
-document.addEventListener('visibilitychange', () => { if (showing && document.visibilityState === 'visible') { keepAwake(); applyLevel(); } });
+// leaving the screen hands brightness back; returning takes it again
+function away(){ handBack(); disarm(); pts.clear(); }
+function back(){ if (showing) { keepAwake(); takeBrightness(); } }
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? back() : away());
+addEventListener('pagehide', away);
+if (NATIVE) { document.addEventListener('pause', away); document.addEventListener('resume', back); } // Capacitor's own events
 
 // Actors tap, press and swipe the screen during takes, and phones get taped down.
-// One finger does nothing and shows nothing. Two fingers: hold still 2s to exit,
+// One finger does nothing and shows nothing. Two fingers: hold still 1.5s to exit,
 // or drag up/down to set brightness.
 const pts = new Map();
 let raf = 0, holdStart = 0, y0 = 0, lv0 = 100, dragging = false, armed = false;

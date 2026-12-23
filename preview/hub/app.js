@@ -303,6 +303,84 @@ function catPace(k) {
   var ahead = v / b - now.getDate() / dim;
   return money(b - v) + " left of " + money(b) + " with " + togo + " days to go, about " + money(Math.floor((b - v) / togo)) + " a day. " + (ahead > 0.1 ? "That's ahead of the month, so go easy." : ahead < -0.1 ? "Well under pace." : "Right on pace.");
 }
+/* ---------- Tax and filing: every UK tax and Companies House date, worked out from the rules, so it rolls on by itself.
+   This file is public: no amounts, balances, references, names or personal arrangements here. Calendar events are made by the Money project's calendar thread, not by the hub. ---------- */
+var TAXLINK = { fa: "https://login.freeagent.com", ch: "https://find-and-update.company-information.service.gov.uk/company/15127751", hmrc: "https://www.gov.uk/log-in-register-hmrc-online-services" };
+function tyl(y) { return (y - 1) + "/" + String(y).slice(-2); } /* tax year ending 5 Apr y, e.g. 2026/27 */
+function taxNext(m, d, from) { var t = from || NOW, x = new Date(t.getFullYear(), m, d); if (x < t) x = new Date(t.getFullYear() + 1, m, d); return x; }
+var TAXR = [
+  { k: "sa", g: "Self Assessment", m: 0, d: 31, t: function (y) { return "File and pay Self Assessment " + tyl(y - 1); }, s: function (y) { return "Balancing payment plus 1st payment on account for " + tyl(y); }, link: "hmrc",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. My " + tyl(y - 1) + " Self Assessment is due " + w + " (file and pay, plus the 1st payment on account for " + tyl(y) + "). Check where it's at, list what's still needed from me, and work out roughly what I'll owe so the money is set aside. Drafts only. End with a handover."; } },
+  { k: "sa2", g: "Self Assessment", m: 6, d: 31, t: function (y) { return "2nd payment on account " + tyl(y); }, s: function () { return "Paid to HMRC"; }, link: "hmrc",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. My 2nd Self Assessment payment on account for " + tyl(y) + " is due " + w + ". Check the amount from my last return, whether enough is set aside, and whether I should ask to reduce it. Drafts only. End with a handover."; } },
+  { k: "saopen", g: "Self Assessment", m: 3, d: 6, t: function (y) { return "New tax year · " + tyl(y) + " return can be filed"; }, s: function () { return "Filing early means you know the January bill months ahead"; }, link: "hmrc",
+    p: function (y) { return "Money project. Read studio-brain money.md. The " + tyl(y) + " tax year just ended. Pull together everything for my Self Assessment so it can be filed early. Drafts only. End with a handover."; } },
+  { k: "vat", g: "VAT", q: true, t: function (y, m) { return "VAT return and payment · " + { 1: "Oct to Dec", 4: "Jan to Mar", 7: "Apr to Jun", 10: "Jul to Sep" }[m] + " " + (m === 1 ? y - 1 : y); }, s: function () { return "File and pay by the same date"; }, link: "fa",
+    p: function (y, m, w) { return "Money project. Read studio-brain money.md. The VAT return for the quarter ending " + { 1: "31 Dec", 4: "31 Mar", 7: "30 Jun", 10: "30 Sep" }[m] + " is due " + w + ". Check every sale and cost in the quarter is in FreeAgent with receipts, list anything missing, and tell me what's left before it's filed. Drafts only. End with a handover."; } },
+  { k: "acc", g: "Corporation tax", m: 4, d: 31, t: function (y) { return "Accounts to Companies House · year to 31 Aug " + (y - 1); }, s: function () { return "9 months after the year end"; }, link: "ch",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. Eltio's accounts for the year to 31 Aug " + (y - 1) + " are due at Companies House " + w + ". Check where they're at: bank reconciled, receipts in, year-end journals listed, and tell me what's left before they're filed. Drafts only. End with a handover."; } },
+  { k: "ctpay", g: "Corporation tax", m: 5, d: 1, t: function (y) { return "Pay corporation tax · year to 31 Aug " + (y - 1); }, s: function () { return "9 months and 1 day after the year end"; }, link: "hmrc",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. Corporation tax for the year to 31 Aug " + (y - 1) + " is due " + w + ". Confirm the figure and check enough is set aside, plus anything else that has to be settled by then. Drafts only. End with a handover."; } },
+  { k: "ct600", g: "Corporation tax", m: 7, d: 31, t: function (y) { return "Corporation tax return (CT600) · year to 31 Aug " + (y - 1); }, s: function () { return "12 months after the year end"; }, link: "hmrc",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. Eltio's CT600 for the year to 31 Aug " + (y - 1) + " is due " + w + ". Check it's filed or ready to file, and list anything missing. Drafts only. End with a handover."; } },
+  { k: "ye", g: "Eltio's year", m: 7, d: 31, t: function (y) { return "Eltio's year ends · Sep " + (y - 1) + " to Aug " + y; }, s: function () { return "Run the year-end checklist before this"; }, link: "fa",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. Eltio's year ends " + w + ". Give me the year-end checklist: what to settle or book before the year end, and receipts missing in FreeAgent. Drafts only. End with a handover."; } },
+  { k: "cs", g: "Companies House", m: 10, d: 4, t: function (y) { return "Confirmation statement · made up to 21 Oct " + y; }, s: function () { return "Checked on Companies House 2 Dec 2026 · last one 21 Oct 2026"; }, link: "ch",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. Eltio's confirmation statement (made up to 21 Oct " + y + ") is due " + w + ". Check who files it, what's changed since the last one, and walk me through filing it. Drafts only. End with a handover."; } },
+  { k: "p11d", g: "Payroll", m: 6, d: 6, t: function (y) { return "P11D for " + tyl(y); }, s: function () { return "Only if there are benefits to report · Class 1A paid by 22 Jul"; }, link: "hmrc",
+    p: function (y, w) { return "Money project. Read studio-brain money.md. The P11D for " + tyl(y) + " is due " + w + " if there were any benefits to report that year (Class 1A paid by 22 Jul). Check whether there were, and draft what needs filing. Drafts only. End with a handover."; } },
+  /* self-set routine dates, not official deadlines: a quarterly review and the payroll setup */
+  { k: "div", g: "Routine", list: [[0, 15], [2, 15], [5, 15], [8, 15]], from: "2027-01-01", t: function () { return "Quarterly money review"; }, s: function () { return "Self-set date · Claude prepares it"; }, link: "fa",
+    p: function (y, m, w) { return "Money project. Read studio-brain money.md. It's my quarterly money review (" + w + "). Follow the quarterly review steps in money.md, using FreeAgent. Drafts only, nothing moved. End with a handover."; } },
+  { k: "sal", g: "Routine", once: "2027-04-05", t: function () { return "Payroll setup for " + tyl(2028); }, s: function () { return "Before the new tax year · self-set date"; }, link: "fa",
+    p: function (y, m, w) { return "Money project. Read studio-brain money.md. Set up payroll for " + tyl(2028) + " before " + w + ". Follow the payroll steps in money.md. Drafts only. End with a handover."; } }
+];
+function taxWhen(x) { return x.getDate() + " " + MON[x.getMonth()] + " " + x.getFullYear(); }
+/* every date one rule makes after today, the next one first */
+function taxDue(r) {
+  var c = [], lim = new Date(NOW); lim.setFullYear(lim.getFullYear() + 2);
+  if (r.once) { var o = new Date(r.once + "T00:00:00"); if (o >= NOW) c.push(o); }
+  else if (r.q) [[1, 7], [4, 7], [7, 7], [10, 7]].forEach(function (md) { c.push(taxNext(md[0], md[1])); });
+  else if (r.list) { var f = r.from ? new Date(r.from + "T00:00:00") : NOW, base = f > NOW ? f : NOW; r.list.forEach(function (md) { c.push(taxNext(md[0], md[1], base)); }); }
+  else c.push(taxNext(r.m, r.d));
+  c.sort(function (a, b) { return a - b; }); return c.filter(function (x) { return x <= lim; })[0] || null;
+}
+function taxRows() {
+  return TAXR.map(function (r) { var x = taxDue(r); if (!x) return null; var y = x.getFullYear(), m = x.getMonth(), w = taxWhen(x), days = Math.round((x - NOW) / 864e5);
+    return { k: r.k, g: r.g, x: x, days: days, title: r.t(y, m), sub: r.s(y, m), link: TAXLINK[r.link], prompt: r.q || r.list || r.once ? r.p(y, m, w) : r.p(y, w) }; })
+    .filter(Boolean).sort(function (a, b) { return a.x - b.x; });
+}
+function cd(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : n < 60 ? n + " days" : n < 365 ? Math.round(n / 7) + " weeks" : Math.round(n / 30.44) + " months"; }
+function taxTone(n) { return n <= 14 ? "var(--health)" : n <= 30 ? "var(--money)" : "var(--faint)"; }
+function taxYearLine() {
+  var ys = new Date(NOW.getMonth() >= 8 ? NOW.getFullYear() : NOW.getFullYear() - 1, 8, 1), ye = new Date(ys.getFullYear() + 1, 7, 31), len = Math.round((ye - ys) / 864e5) + 1, dn = Math.round((NOW - ys) / 864e5) + 1;
+  var ts = new Date(NOW.getFullYear(), 3, 6); if (NOW < ts) ts = new Date(NOW.getFullYear() - 1, 3, 6); var te = new Date(ts.getFullYear() + 1, 3, 5), tl = Math.round((te - ts) / 864e5) + 1, td = Math.round((NOW - ts) / 864e5) + 1;
+  function bar(lab, a, b, end, left) { return '<div class="cat"><span class="t">' + lab + '</span><span class="bar2"><i style="width:' + Math.min(100, a / b * 100) + '%"></i></span><span class="w">' + left + " days<small>to " + end + "</small></span></div>"; }
+  return '<div class="cats" style="padding:2px 14px 8px">' + bar("Eltio year " + ys.getFullYear() + "/" + String(ye.getFullYear()).slice(-2), dn, len, "31 Aug", len - dn) + bar("Tax year " + tyl(te.getFullYear()), td, tl, "5 Apr", tl - td) + "</div>";
+}
+function taxRow(t) { return '<div class="r tap" data-act="tax" data-k="' + t.k + '" style="--a:' + taxTone(t.days) + '"><span class="dot"></span><span class="t">' + esc(t.title) + '<br><span class="faint" style="font-size:12px">' + esc(t.sub) + '</span></span><span class="w"><b style="font-weight:500;color:' + (t.days <= 30 ? taxTone(t.days) : "var(--fg)") + '">' + cd(t.days) + "</b><br>" + t.x.getDate() + " " + MON[t.x.getMonth()] + " " + String(t.x.getFullYear()).slice(-2) + "</span>" + ic("chev") + "</div>"; }
+/* Today: due within 30 days jumps to the top as a prompt; the full list sits under Your money */
+function taxSoon() {
+  if (!PREVIEW) return "";
+  var T = taxRows().filter(function (t) { return t.days <= 30; }); if (!T.length) return "";
+  return sec("Tax and filing due soon", T.length + (T.length > 1 ? " dates" : " date")) + '<div class="card rows cardpad">' + T.map(taxRow).join("") + "</div>";
+}
+function taxCard() {
+  if (!PREVIEW) return "";
+  var T = taxRows(), nx = T[0];
+  return sec("Tax and filing", nx ? "next: " + cd(nx.days) : "") + '<div class="card rows cardpad">' + taxYearLine() + (S.taxAll ? T : T.slice(0, 6)).map(taxRow).join("") + (T.length > 6 ? '<button type="button" class="r tap" data-act="taxall" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--muted);font:inherit;font-size:13px">' + (S.taxAll ? "Show the next 6" : "Show all " + T.length + " dates") + "</button>" : "") + "</div>" +
+    '<p class="note" style="padding:8px 18px 0">Tap one for a ready prompt.</p>';
+}
+function taxSheet() {
+  var t = taxRows().filter(function (z) { return z.k === S.tax; })[0]; if (!t) return "";
+  return '<div class="scrim" data-act="closetax"></div><div class="sheet long" role="dialog" aria-label="' + esc(t.title) + '">' + shead(esc(t.title), "closetax") +
+    '<div style="display:grid;gap:2px"><b style="font-size:28px;font-weight:600;letter-spacing:-.02em">' + taxWhen(t.x) + '</b><span class="muted" style="font-size:13px">' + DOW[t.x.getDay()] + " · " + cd(t.days) + (t.days > 1 ? " to go" : "") + " · " + esc(t.g) + "</span></div>" +
+    '<p style="font-size:13px;line-height:1.5">' + esc(t.sub) + "</p>" +
+    '<div class="plist"><div class="lab"><span>Ready prompt for the Money project</span><span>tap to copy</span></div><button type="button" class="pr" data-act="copytax"><span>' + esc(t.prompt) + '</span><span class="cp">' + ic("copy") + "Copy</span></button></div>" +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm primary" href="' + esc(t.link) + '" target="_blank" rel="noopener">Open ' + (t.link === TAXLINK.fa ? "FreeAgent" : t.link === TAXLINK.ch ? "Companies House" : "HMRC") + '</a><button type="button" class="btn sm" data-act="taxgo" data-go="area:money">Money to-dos</button></div>' +
+    '<p class="note">Worked out from the UK rules, so next year\'s dates appear by themselves. Calendar reminders come from the Money project.</p></div>';
+}
+
 /* one promise a day: a money or app-launch job picked in the morning. promises tab: date, item_id, title, kept */
 var LAUNCH = /\b(aglo|out & scout|lampwerk|grip|systems|launch|testflight|release|app store)\b/i;
 function eligible(x) { return open(x) && (!!x.cash || x.area === "money" || LAUNCH.test(x.title)); }
@@ -361,7 +439,7 @@ function fresh() { var src = rows("sources"), live = src.filter(function (s) { r
 function vToday(mac) {
   var K = rows("kpis").filter(function (k) { return k.key.indexOf("p_") !== 0; }).slice(0, 3), d = NOW;
   var h = topbar() + head(S.fri ? DOW[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] + " · selling" : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()], S.fri ? "Marketing and sales come first today." : left() + " waiting on you", '<button type="button" class="switch" data-act="fri" aria-pressed="' + S.fri + '"><span class="tr"></span>Selling mode</button>') +
-    (K.length ? '<div class="kpis">' + K.map(function (k) { return kpi(k.label, k.value, k.sub, k.key); }).join("") + "</div>" : "") + fresh() + promiseCard() + recap() + (S.fri ? friList() : top3() + sinceYesterday()) + yapCard() + waitBlock() + myMoney();
+    (K.length ? '<div class="kpis">' + K.map(function (k) { return kpi(k.label, k.value, k.sub, k.key); }).join("") + "</div>" : "") + fresh() + taxSoon() + promiseCard() + recap() + (S.fri ? friList() : top3() + sinceYesterday()) + yapCard() + waitBlock() + myMoney() + taxCard();
   if (!mac) h += sec("Next 7 days", "") + agenda(TODAY, TODAY + 6) + sec("Pace", "") + '<div class="cardpad">' + chartCard() + "</div>";
   return h + sec("Studio", "tap an area") + studio() + sec("Idea inbox", "", '<button type="button" class="btn ghost sm" data-tab="inbox">' + rows("ideas").length + " ideas " + ic("chev") + "</button>") + '<div style="height:24px"></div>';
 }
@@ -593,6 +671,7 @@ function vTime(mac) {
 /* new hub features go behind ?preview=1 until Elliot says it looks right. Sign-in drops the query, so the choice is remembered on this device (?preview=0 turns it off). */
 var PREVIEW = /[?&]preview=1\b/.test(location.search);
 (function () { try { if (PREVIEW) localStorage.setItem("hub-preview", "1"); else if (/[?&]preview=0\b/.test(location.search)) localStorage.removeItem("hub-preview"); else PREVIEW = localStorage.getItem("hub-preview") === "1"; } catch (e) {} })();
+if (PREVIEW) HELP.today.L.unshift(["Tax and filing", "Every tax and Companies House date for you and Eltio, worked out from the UK rules so next year's appear by themselves, with a countdown. Anything due within 30 days jumps to the top of Today. Tap one for a ready prompt for the Money project. No amounts are shown."]);
 var MSIDE = [["eltio", "Eltio (company money)"], ["personal", "Personal savings & current"], ["pension", "Pension"], ["owed", "What you owe"]];
 function acc(id) { return rows("accounts").filter(function (a) { return a.id === id; })[0]; }
 function perYear(a) { var x = num(a.amount), r = num(a.rate); return x === null || r === null ? null : Math.round(x * r / 100); }
@@ -738,7 +817,7 @@ function render() {
   if (mac) h = macView();
   else if (S.tab === "ask") h = '<div class="view">' + vAsk() + tabbar() + "</div>";
   else h = '<div class="view"><div class="main">' + body(false) + "</div>" + tabbar() + "</div>";
-  if (S.sheet) h += calSheet(); if (S.log) h += logSheet(); if (S.ev) h += evSheet(); if (S.fb) h += fbSheet(); if (S.src) h += srcSheet(); if (S.camp) h += campSheet(); if (S.guide) h += guideSheet(); if (S.kx) h += kxSheet(); if (S.st) h += stSheet(); if (S.inc) h += incSheet();
+  if (S.sheet) h += calSheet(); if (S.log) h += logSheet(); if (S.ev) h += evSheet(); if (S.fb) h += fbSheet(); if (S.src) h += srcSheet(); if (S.camp) h += campSheet(); if (S.guide) h += guideSheet(); if (S.kx) h += kxSheet(); if (S.st) h += stSheet(); if (S.inc) h += incSheet(); if (S.tax) h += taxSheet();
   $("scr").innerHTML = h; bindSwipe();
   var m2 = document.querySelector(".main,.center"); if (m2 && S.keep) m2.scrollTop = y; S.keep = false;
   var c = document.querySelector(".chat"); if (c && S.chat.length) { var m = c.closest(".main"); if (m) m.scrollTop = m.scrollHeight; }
@@ -821,6 +900,11 @@ document.addEventListener("click", function (e) {
   if (a === "closekx") { S.kx = null; return render(); }
   if (a === "kxgo") { S.kx = null; return goTo(d.go); }
   if (a === "closeguide") { S.guide = false; return render(); }
+  if (a === "taxall") { S.taxAll = !S.taxAll; S.keep = true; return render(); }
+  if (a === "tax") { S.tax = d.k; return render(); }
+  if (a === "closetax") { S.tax = null; return render(); }
+  if (a === "taxgo") { S.tax = null; return goTo(d.go); }
+  if (a === "copytax") { var tx = taxRows().filter(function (z) { return z.k === S.tax; })[0]; return copy(tx ? tx.prompt : "", b); }
   if (a === "inc") { S.inc = d.k; return render(); }
   if (a === "closeinc") { S.inc = null; return render(); }
   if (a === "incgo") { S.inc = null; return goTo(d.go); }
@@ -861,7 +945,7 @@ document.addEventListener("click", function (e) {
 });
 document.addEventListener("keydown", function (e) {
   if (/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)) { if (e.key === "Enter" && !e.shiftKey && e.target.id === "ask-in") { e.preventDefault(); ask(e.target.value); } return; }
-  if (D && S.tab === "today" && !S.sheet && !S.log && !S.fb && !S.ev && !S.src && !S.camp && !S.guide && !S.kx && !S.st && !S.inc) { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }
+  if (D && S.tab === "today" && !S.sheet && !S.log && !S.fb && !S.ev && !S.src && !S.camp && !S.guide && !S.kx && !S.st && !S.inc && !S.tax) { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }
 });
 var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { S.keep = true; render(); }, 150); });
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && D && G.token && Date.now() < G.exp) load().then(function () { S.keep = true; render(); }).catch(function () {}); });

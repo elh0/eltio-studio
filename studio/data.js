@@ -4,7 +4,7 @@ window.ES = {
   email: "hello@eltio.studio",
   projects: [
     { id:"os", name:"Out & Scout", kind:"App", year:"2026", note:"Location scouting for iPhone, on the App Store", look:"photo", imgs:["os-1","os-2","os-3","os-4"] },
-    { hidden:true, id:"hs", name:"Helical Sound", kind:"Website", year:"2026", note:"Music and sound studio, film index with instant play", look:"web", imgs:["hs-1","hs-2"] },
+    { hidden:true, id:"hs", name:"Helical Sound", kind:"Website", year:"2026", note:"Music and sound studio, films play the moment you click", look:"web", imgs:["hs-1","hs-2"] },
     { id:"eo", name:"Elliot Holbrow", kind:"Website", year:"2026", note:"Cinematographer, films play in place from the index", look:"web", imgs:[] },
     { id:"ag", name:"Aglo", kind:"App", year:"2026", note:"A quieter home screen, breathe before the scroll", look:"screens", imgs:["ag-1","ag-2","ag-4","ag-3"] },
     { id:"lw", name:"Lampwerk", kind:"App", year:"2026", note:"Lighting plans for film crews", look:"screens", imgs:["lw-1","lw-4","lw-2","lw-3","lw-5"] },
@@ -25,10 +25,9 @@ ES.slides = {
       ["inset","In hand: a viewfinder that reads the light","f/os-01-viewfinder"],
       ["liveD","The real site, scroll it","live/os/index.html","f/w2-os-d-2"],
       ["inset","Your shoot day on the lock screen","f/os-lock"]],
-  hs:[["liveD","The real site: scroll it, open a film","live/hs/test/index.html","f/hs-d-index"],
-      ["liveM","On a phone the film slides up from the list","live/hs/test/index.html","f/hs-m-index"],
-      ["web","Films start the moment you click","f/hs-d-play"],
-      ["pair","A film playing, and the studio's info","f/hs-m-play","f/hs-m-info"]],
+  hs:[["web","Every film on one index, in Leo's red. Click one and it plays","f/hs-live-d"],
+      ["pair","On a phone, the list scrolls and a film slides up","f/hs-live-m"],
+      ["pair","The studio's info, with the site credit","f/hs-live-m-info"]],
   eo:[["liveD","The real site: every film on one index","live/eo/index.html","f/eo-d-list"],
       ["liveM","Pléi, open on a phone","live/eo/index.html?open=Pl%C3%A9i","f/eo-m-open"],
       ["liveD","Polène SS24, playing in place","live/eo/index.html?open=Pol%C3%A8ne","f/eo-d-open"],
@@ -42,4 +41,4 @@ ES.slides = {
       ["liveM","The site on a phone","live/lw/index.html","f/w-lw-m-0"],
       ["inset","The rig drawing it exports","f/lw-rig1"]]
 };
-ES.projects = ES.projects.filter(function(p){return !p.hidden});
+ES.projects = ES.projects.filter(function(p){return !p.hidden || (window.ES_SHOW||[]).indexOf(p.id)>=0});
